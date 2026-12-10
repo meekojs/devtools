@@ -74,4 +74,5 @@ Falta lo que depende del mantenedor:
 
 - **Cuenta de desarrollador** de la Chrome Web Store (pago único de registro), con el nombre del publicador y un correo de contacto atendido.
 - **Primer envío a mano** desde el panel con el ZIP de `pnpm run package:zip -- --root-layout`; la API sólo actualiza elementos que ya existen. Los secretos del workflow `publish-devtools.yml` son `CHROME_EXTENSION_ID`, `CHROME_PUBLISHER_ID`, `CHROME_CLIENT_ID`, `CHROME_CLIENT_SECRET` y `CHROME_REFRESH_TOKEN`; sin ellos el workflow prueba la extensión y no publica. Se publica subiendo la etiqueta `devtools-v<versión>`, que debe coincidir con `manifest.json`.
+- **Alta y secretos.** El procedimiento completo de la cuenta, el cliente OAuth y los secretos está en [RELEASING.md](RELEASING.md).
 - **Mantenimiento.** Una versión nueva del protocolo DevTools exige publicar la extensión a la vez (el núcleo vive en [meekojs/meeko](https://github.com/meekojs/meeko)).
