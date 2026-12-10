@@ -1,0 +1,13 @@
+node_modules/
+artifacts/
+.meeko/
+.env
+.pnpm-store/
+*.tsbuildinfo
+*.zip
+
+# Agent worktrees and local tooling state
+/.claude/worktrees/
+/.claude/settings.local.json
+/.codex/
+/.serena/
