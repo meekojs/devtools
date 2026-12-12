@@ -32,4 +32,4 @@ Añade regresiones de comportamiento y ejecuta sólo las pruebas afectadas: `nod
 
 ## Commits
 
-Conventional Commits en español e imperativo (`fix(panel): corrige el foco de la lista`). Un commit por tarea, sólo con sus archivos. Trabaja en local: no hagas `git push`, no abras PR ni etiquetas de publicación hasta que se pida. No subas secretos (los de Chrome Web Store viven en los secretos del repositorio).
+Conventional Commits en español e imperativo (`fix(panel): corrige el foco de la lista`). Un commit por tarea, sólo con sus archivos. Cada tarea termina en una PR lista para fusionar, sin conflictos con `main` y con los checks en verde: sube la rama y abre la PR sin pedir permiso. No fusiones ni crees etiquetas de publicación sin autorización de Diego. No subas secretos (los de Chrome Web Store viven en los secretos del repositorio).
