@@ -19,9 +19,9 @@
 		"test:installed": "node --test tests/installed.e2e.js"
 	},
 	"devDependencies": {
-		"@meekojs/eslint-plugin": "^1.15.0",
-		"@meekojs/meeko": "^1.17.0",
-		"@meekojs/prettier-plugin": "^1.15.0",
+		"@meekojs/eslint-plugin": "^1.18.0",
+		"@meekojs/meeko": "^2.0.0",
+		"@meekojs/prettier-plugin": "^1.18.0",
 		"@typescript/typescript6": "^6.0.2",
 		"eslint": "^10.15.0",
 		"globals": "^17.14.0",
