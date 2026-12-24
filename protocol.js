@@ -291,7 +291,7 @@ export function parseSignalValue(text) {
 /** Nombre legible de la construcción que lee una señal. @param {DevtoolsReadSite} read */
 export function readKindLabel(read) {
 	/** @type {Record<DevtoolsReadKind, string>} */
-	const labels = { text: 'texto', attribute: 'atributo', computed: 'computed', if: 'if:when', each: 'each:of', prop: 'prop' }
+	const labels = { text: 'texto', attribute: 'atributo', computed: 'computed', if: 'if', each: 'each:of', prop: 'prop' }
 	return read.kind === 'prop' && read.name ? `prop ${read.name}` : labels[read.kind]
 }
 
