@@ -2,6 +2,10 @@
 
 Los cambios de la extensión Meeko DevTools. La versión de la extensión (`manifest.json`) es independiente de la del paquete npm `@meekojs/meeko`.
 
+## Sin publicar
+
+- Una lectura desde una condición se nombra `if`, no `if:when`, su alias obsoleto ([meeko#873](https://github.com/meekojs/meeko/issues/873)).
+
 ## 1.0.0 — 2026-12-24
 
 Primera versión para Chrome Web Store.

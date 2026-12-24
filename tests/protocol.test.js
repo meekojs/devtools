@@ -151,7 +151,7 @@ test('normaliza lecturas de computed, condiciones, listas y props y el origen de
 	assert.deepEqual(snapshot?.events[1]?.write, { kind: 'devtools' })
 	assert.equal(snapshot?.events[2]?.write, undefined)
 	assert.equal(readKindLabel(read('prop', { name: 'label' })), 'prop label')
-	assert.equal(readKindLabel(read('if')), 'if:when')
+	assert.equal(readKindLabel(read('if')), 'if')
 	assert.equal(writeLabel({ kind: 'devtools' }), 'Escrita desde DevTools')
 	assert.equal(writeLabel({ kind: 'assignment', file: '/A.meeko', line: 9, column: 3, expression: 'x' }), 'Escrita en /A.meeko:9:3')
 })
