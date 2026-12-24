@@ -1,6 +1,6 @@
 # Ficha de Chrome Web Store: Meeko DevTools
 
-> Última actualización: 2026-11-30
+> Última actualización: 2026-12-24
 
 Este archivo es la fuente de los textos y recursos que se copian en el [panel de desarrollador](https://chrome.google.com/webstore/devconsole) al enviar la extensión. No va dentro del ZIP. El alta de la cuenta y los secretos del workflow están en el [README](../README.md#publicación-en-la-chrome-web-store-pendiente).
 
@@ -29,6 +29,7 @@ FUNCIONES
 • Navegación y datos: duración de cada navegación y de cada carga de datos, con su ruta y su origen (servidor, cliente, estático o caché).
 • Resaltar: localiza en la página el elemento de una instancia.
 • Punto de parada: pausa la ejecución cuando cambia una señal del componente elegido.
+• Meeko Color: en el panel lateral de Elementos, mide el contraste del elemento seleccionado según WCAG 2 e indica su tono y su superficie.
 • Tema claro y oscuro, según el de las herramientas de desarrollo.
 
 CÓMO SE USA
