@@ -233,6 +233,22 @@ test('collectColorData recorre los ascendientes y lee los estilos calculados sin
 	}
 })
 
+test('el tono es el de la clase más cercana: ui-tone-* con @meekojs/ui 3 y tone-* hasta la 2', () => {
+	const previous = globalThis.getComputedStyle
+	globalThis.getComputedStyle = (node) => ({ ...node.styles, getPropertyValue: (name) => node.styles.props[name] ?? '' })
+	try {
+		for (const className of ['ui-tone-danger', 'tone-danger']) {
+			const html = fakeNode('html', ['ui-tone-primary'], null, { backgroundColor: 'rgb(255, 255, 255)' })
+			const alert = fakeNode('div', ['ui-alert', className], html)
+			const collected = collectColorData(fakeNode('p', ['bg-tone-9'], alert))
+			assert.equal(collected?.toneIndex, 1, className)
+			assert.equal(analyzeColors(/** @type {any} */ (normalizeColorData(collected)), resolve).tone?.className, className)
+		}
+	} finally {
+		globalThis.getComputedStyle = previous
+	}
+})
+
 test('dentro de una card de color, la superficie es su contexto (ui-context-*) o su raíz pintada (ui-paint-*), no la página', () => {
 	const html = fakeNode('html', [], null, { backgroundColor: 'rgb(255, 255, 255)', props: { '--ui-surface': '#ffffff' } })
 	// La raíz pinta su fondo y no declara el contexto: su --ui-surface es el de fuera.

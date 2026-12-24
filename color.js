@@ -58,7 +58,8 @@ export function collectColorData(selected) {
 	// paints its root (ui-paint-*) and declares the context on its children (ui-context-*).
 	const surfaceClass = /^ui-(?:surface(?:-(?:solid|soft|subtle|neutral|raised))?|(?:paint|context)-(?:solid|soft|subtle))$/
 	const paintClass = /^ui-paint-/
-	const toneClass = /^tone-[a-z]+$/
+	// @meekojs/ui 3 calls them ui-tone-*; up to 2, tone-*.
+	const toneClass = /^(?:ui-)?tone-[a-z]+$/
 	const tokenNames = ['--ui-surface', '--ui-foreground', '--ui-foreground-muted', '--ui-border-strong', '--ui-accent-9', '--ui-accent-11', '--ui-focus', '--ui-tone-9', '--ui-tone-11', '--ui-tone-contrast']
 	let element = /** @type {any} */ (selected)
 	while (element && element.nodeType !== 1) element = element.parentElement ?? element.parentNode
@@ -353,7 +354,7 @@ export function analyzeColors(data, resolveColor) {
 		const contrast = measure('--ui-tone-contrast', 'tone-contrast (texto sobre tone-9)', 'tone-9', nine.swatch?.rgb ?? reference, 4.5)
 		const eleven = measure('--ui-tone-11', 'tone-11 (texto)', 'la superficie', reference, 4.5)
 		tone = {
-			className: toneNode.classes.find((name) => /^tone-[a-z]+$/.test(name)) ?? '',
+			className: toneNode.classes.find((name) => /^(?:ui-)?tone-[a-z]+$/.test(name)) ?? '',
 			description: toneNode.description,
 			own: data.toneIndex === data.chain.length - 1,
 			items: [nine, contrast, eleven],
