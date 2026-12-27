@@ -1,0 +1,92 @@
+<script lang="ts">
+	import type { DevtoolsEvent } from '@meekojs/meeko/devtools'
+
+	import { valueText } from '../utils/protocol'
+
+	const props = defineProps<{ events: readonly DevtoolsEvent[]; selectedId: string | null }>()
+
+	const onlySelected = signal(false)
+	const onlySignals = signal(false)
+
+	const events = computed(() => props.events.filter((event) => (!onlySelected.value || event.instanceId === props.selectedId) && (!onlySignals.value || event.kind === 'signal')).reverse())
+
+	const time = new Intl.DateTimeFormat('es', { timeStyle: 'medium' })
+</script>
+
+<template>
+	<section
+		class="events"
+		aria-labelledby="events-title"
+	>
+		<header>
+			<h2 id="events-title">Eventos ({events.value.length})</h2>
+			<UICheckbox
+				size="xs"
+				label="Solo la instancia elegida"
+				model="onlySelected"
+			/>
+			<UICheckbox
+				size="xs"
+				label="Solo señales"
+				model="onlySignals"
+			/>
+		</header>
+		<ol if="events.value.length">
+			<li
+				each:of="events.value"
+				each:as="event"
+				each:key="event.id"
+			>
+				<time>{time.format(event.at)}</time>
+				<strong>{event.kind}</strong>
+				<span>{event.componentName ?? event.instanceId}</span>
+				<code if="event.detail">{event.value === undefined ? event.detail : `${event.detail} → ${valueText(event.value)}`}</code>
+			</li>
+		</ol>
+		<p else>Sin eventos registrados.</p>
+	</section>
+</template>
+
+<style scoped>
+	.events {
+		display: grid;
+		grid-template-rows: auto minmax(0, 1fr);
+		gap: var(--ui-space-1);
+		max-height: 30dvh;
+	}
+
+	header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--ui-space-1) var(--ui-space-3);
+	}
+
+	h2 {
+		margin: 0;
+		font-weight: var(--ui-font-weight-semibold);
+		font-size: var(--ui-font-size-xs);
+	}
+
+	ol {
+		margin: 0;
+		padding: 0;
+		overflow: auto;
+		list-style: none;
+	}
+
+	li {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--ui-space-2);
+		border-top: 1px solid var(--ui-border);
+		padding: var(--ui-space-1) 0;
+		overflow-wrap: anywhere;
+	}
+
+	time,
+	p {
+		margin: 0;
+		color: var(--ui-muted);
+	}
+</style>

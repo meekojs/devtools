@@ -1,0 +1,111 @@
+<script lang="ts">
+	import type { DevtoolsInstance } from '@meekojs/meeko/devtools'
+
+	import type { InspectedApp } from '../utils/inspected-app'
+
+	import { valueText } from '../utils/protocol'
+
+	const props = defineProps<{ instance: DevtoolsInstance; run: InspectedApp['run'] }>()
+
+	const highlighted = signal<string | null>(null)
+	const failure = signal('')
+
+	const isHighlighted = computed(() => highlighted.value === props.instance.id)
+
+	const relations = computed(() => [
+		{ label: 'Archivo', value: props.instance.file || props.instance.componentId, code: true },
+		{ label: 'Padre', value: props.instance.parentId ?? '—' },
+		{ label: 'Hijos', value: props.instance.childIds.join(', ') || '—' },
+	])
+
+	async function toggleHighlight(): Promise<void> {
+		const next = isHighlighted.value ? null : props.instance.id
+		failure.value = (await props.run('highlight', next)) ?? ''
+		if (!failure.value) highlighted.value = next
+	}
+
+	async function toggleBreakpoint(): Promise<void> {
+		failure.value = (await props.run('setBreakpoint', props.instance.id, !props.instance.breakpoint)) ?? ''
+	}
+</script>
+
+<template>
+	<article class="detail">
+		<header>
+			<h2
+				>{props.instance.name} <UICode size="xs">{props.instance.id}</UICode></h2
+			>
+			<div class="detail__actions">
+				<UIButton
+					variant="outline"
+					color="neutral"
+					size="xs"
+					bind:pressed="isHighlighted.value"
+					on:click="toggleHighlight"
+				>
+					Resaltar en la página
+				</UIButton>
+				<UIButton
+					variant="outline"
+					color="neutral"
+					size="xs"
+					bind:pressed="props.instance.breakpoint"
+					on:click="toggleBreakpoint"
+				>
+					Breakpoint
+				</UIButton>
+			</div>
+		</header>
+		<UIAlert
+			if="failure.value"
+			color="danger"
+			bind:description="failure.value"
+		/>
+		<UIDescriptionList
+			columns="3"
+			bind:items="relations.value"
+		/>
+		<UICodeBlock
+			label="Propiedades"
+			bind:copy="false"
+			bind:code="valueText(props.instance.props)"
+		/>
+		<UICodeBlock
+			label="Señales"
+			bind:copy="false"
+			bind:code="valueText(props.instance.signals)"
+		/>
+		<SignalEditor
+			if="Object.keys(props.instance.signals).length > 0"
+			bind:instance="props.instance"
+			bind:run="props.run"
+		/>
+	</article>
+</template>
+
+<style scoped>
+	.detail {
+		display: grid;
+		gap: var(--ui-space-3);
+		padding: var(--ui-space-2);
+	}
+
+	header {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--ui-space-2);
+	}
+
+	h2 {
+		margin: 0;
+		font-weight: var(--ui-font-weight-semibold);
+		font-size: var(--ui-font-size-md);
+	}
+
+	.detail__actions {
+		display: flex;
+		gap: var(--ui-space-1);
+	}
+</style>

@@ -1,0 +1,69 @@
+<script lang="ts">
+	import type { DevtoolsInstance } from '@meekojs/meeko/devtools'
+
+	import { protocol } from '../utils/protocol'
+
+	const props = defineProps<{ instances: readonly DevtoolsInstance[]; selectedId: string | null }>()
+
+	const emit = defineEmits<{ select: [id: string] }>()
+
+	const filter = signal('')
+
+	const groups = computed(() => {
+		const text = filter.value.trim().toLocaleLowerCase()
+		return protocol.groupInstances(props.instances).filter((group) => `${group.name} ${group.file}`.toLocaleLowerCase().includes(text))
+	})
+</script>
+
+<template>
+	<div class="instances">
+		<UIInput
+			type="search"
+			size="xs"
+			aria-label="Filtrar componentes"
+			placeholder="Nombre o archivo"
+			model="filter"
+		/>
+		<section
+			each:of="groups.value"
+			each:as="group"
+			each:key="`${group.file}:${group.name}`"
+		>
+			<h2 bind:title="group.file">{group.name}</h2>
+			<UIButton
+				each:of="group.instances"
+				each:as="instance"
+				each:key="instance.id"
+				variant="ghost"
+				color="neutral"
+				size="xs"
+				bind:pressed="instance.id === props.selectedId"
+				bind:aria-label="`${instance.name}, instancia ${instance.id}`"
+				on:click="() => emit('select', instance.id)"
+			>
+				<code>{instance.id}</code>
+			</UIButton>
+		</section>
+		<p if="!groups.value.length">{filter.value ? 'Ningún componente coincide.' : 'Todavía no hay instancias hidratadas.'}</p>
+	</div>
+</template>
+
+<style scoped>
+	.instances {
+		display: grid;
+		gap: var(--ui-space-3);
+		padding: var(--ui-space-2);
+	}
+
+	h2 {
+		margin: 0 0 var(--ui-space-1);
+		font-weight: var(--ui-font-weight-semibold);
+		font-size: var(--ui-font-size-xs);
+		overflow-wrap: anywhere;
+	}
+
+	p {
+		margin: 0;
+		color: var(--ui-muted);
+	}
+</style>

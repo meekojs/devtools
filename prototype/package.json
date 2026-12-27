@@ -1,0 +1,23 @@
+{
+	"name": "meeko-devtools-prototype",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Prototipo del panel de Meeko DevTools hecho con Meeko y @meekojs/ui (meekojs/meeko#1004).",
+	"type": "module",
+	"scripts": {
+		"build": "meeko build . && node scripts/extension.ts",
+		"check": "meeko check .",
+		"measure": "node scripts/measure.ts",
+		"try": "xvfb-run -a node scripts/try-extension.ts artifacts/extension"
+	},
+	"dependencies": {
+		"@meekojs/meeko": "^2.12.0",
+		"@meekojs/ui": "^3.0.1"
+	},
+	"devDependencies": {
+		"@types/node": "^26.6.12",
+		"typescript": "^7.0.2",
+		"vite": "^8.3.8"
+	},
+	"packageManager": "bun@1.5.0"
+}

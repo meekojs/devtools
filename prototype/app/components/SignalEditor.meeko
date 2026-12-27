@@ -1,0 +1,87 @@
+<script lang="ts">
+	import type { DevtoolsInstance } from '@meekojs/meeko/devtools'
+
+	import type { InspectedApp } from '../utils/inspected-app'
+
+	import { protocol, valueText } from '../utils/protocol'
+
+	const props = defineProps<{ instance: DevtoolsInstance; run: InspectedApp['run'] }>()
+
+	const names = computed(() => Object.keys(props.instance.signals))
+	const chosen = signal<string | null>(null)
+	const name = computed(() => (chosen.value && names.value.includes(chosen.value) ? chosen.value : names.value[0]!))
+	const target = computed(() => `${props.instance.id}/${name.value}`)
+
+	/** What the user is writing and for which signal; without it, the field follows the application. */
+	const draft = signal<{ target: string; text: string } | null>(null)
+	const text = computed(() => (draft.value?.target === target.value ? draft.value.text : valueText(props.instance.signals[name.value])))
+	const error = signal('')
+
+	async function apply(event: SubmitEvent): Promise<void> {
+		event.preventDefault()
+		const parsed = protocol.parseSignalValue(text.value)
+		error.value = parsed.ok ? ((await props.run('setSignal', props.instance.id, name.value, parsed.value)) ?? '') : parsed.error
+		if (!error.value) draft.value = null
+	}
+</script>
+
+<template>
+	<form
+		class="editor"
+		novalidate
+		on:submit="apply"
+	>
+		<UIField
+			id="edit-name"
+			label="Señal"
+		>
+			<snippet
+				name="default"
+				params="id"
+			>
+				<UISelect
+					size="xs"
+					bind:id="id"
+					bind:options="names.value"
+					bind:modelValue="name.value"
+					on:update:modelValue="(next) => (chosen.value = next)"
+				/>
+			</snippet>
+		</UIField>
+		<UIField
+			id="edit-value"
+			label="Nuevo valor (JSON)"
+			bind:error="error.value || undefined"
+		>
+			<snippet
+				name="default"
+				params="id, describedBy, invalid"
+			>
+				<UITextarea
+					size="xs"
+					rows="3"
+					spellcheck="false"
+					bind:id="id"
+					bind:describedBy="describedBy"
+					bind:invalid="invalid"
+					bind:modelValue="text.value"
+					on:update:modelValue="(next) => (draft.value = { target: target.value, text: next })"
+				/>
+			</snippet>
+		</UIField>
+		<UIButton
+			type="submit"
+			size="xs"
+		>
+			Aplicar valor
+		</UIButton>
+	</form>
+</template>
+
+<style scoped>
+	.editor {
+		display: grid;
+		justify-items: start;
+		gap: var(--ui-space-2);
+	}
+</style>

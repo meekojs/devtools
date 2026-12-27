@@ -53,7 +53,7 @@ export default defineEslint(
 	{
 		// Chrome DevTools extension pages; its tests and scripts run in Node.
 		name: 'meeko/devtools-extension',
-		files: ['*.js'],
+		files: ['*.js', 'prototype/public/*.js'],
 		languageOptions: { globals: { ...globals.browser, ...globals.webextensions } },
 	},
 )

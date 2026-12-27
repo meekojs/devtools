@@ -1,0 +1,4 @@
+[install]
+linker = "isolated"
+minimumReleaseAge = "1d"
+minimumReleaseAgeExcludes = ["@meekojs/meeko", "@meekojs/ui", "@meekojs/icon"]
