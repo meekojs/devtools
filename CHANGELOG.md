@@ -1,9 +1,15 @@
 # Changelog
 
-Los cambios de la extensión Meeko DevTools. La versión de la extensión (`manifest.json`) es independiente de la del paquete npm `@meekojs/meeko`.
+Los cambios de la extensión Meeko DevTools. La versión de la extensión (`public/manifest.json`) es independiente de la del paquete npm `@meekojs/meeko`.
 
 ## Sin publicar
 
+- Los dos paneles son ahora una aplicación Meeko con `@meekojs/ui`, con las mismas funciones ([meeko#1037](https://github.com/meekojs/meeko/issues/1037)):
+  - La lista, el detalle y los eventos se desplazan por separado y sus bordes se arrastran.
+  - Los filtros de eventos por tipo son una sola elección: todos, señales o navegación y datos.
+  - El valor de un evento ocupa una línea, y el estado de un formulario se resume en un dato.
+  - El tema cambia a la vez que el de Chrome DevTools.
+- La extensión se compila: se carga `artifacts/extension`, que deja `bun run build`, y no la raíz del repositorio. El ZIP pasa de 57 KB a unos 500 KB, más de la mitad por la letra Geist.
 - Una lectura desde una condición se nombra `if`, no `if:when`, su alias obsoleto ([meeko#873](https://github.com/meekojs/meeko/issues/873)).
 
 ## 1.0.0 — 2026-12-24

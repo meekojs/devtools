@@ -1,26 +1,34 @@
 # Repository Guidelines
 
-Meeko DevTools: extensión de Chrome (Manifest V3) con un panel de DevTools para inspeccionar y editar componentes Meeko en desarrollo. JavaScript plano con tipos JSDoc comprobados por `tsc`; no hay compilación ni empaquetador. El núcleo vive en [meekojs/meeko](https://github.com/meekojs/meeko) y publica el protocolo en `@meekojs/meeko/devtools`.
+Meeko DevTools: extensión de Chrome (Manifest V3) con un panel de DevTools para inspeccionar y editar componentes Meeko en desarrollo. Los paneles son una app Meeko Framework (`adapter: 'static'`) con `@meekojs/ui`, en TypeScript. El núcleo vive en [meekojs/meeko](https://github.com/meekojs/meeko) y publica el protocolo en `@meekojs/meeko/devtools`.
 
 ## Estructura
 
-- `manifest.json`, `devtools.*`, `panel.*`, `color.*`, `color-panel.js`, `protocol.js`, `icons/`: la extensión. `types.d.ts`: declaraciones de `chrome.devtools`.
-- `package-zip.mjs`: empaqueta el ZIP (lista cerrada `EXTENSION_FILES`); `scripts/store-assets.mjs`: iconos y capturas de la ficha (con `assets/meeko-logo.png`); `store/`: textos y gráficos de Chrome Web Store, fuera del ZIP.
-- `tests/*.test.js`: unitarias y de layout (`node:test`); `tests/installed.e2e.js`: extensión real en Chrome for Testing contra la app mínima de `tests/fixture/`.
-- `.github/workflows/`: `ci.yml` (check y lint) y `publish-devtools.yml` (etiqueta `devtools-v<versión>`, debe coincidir con `manifest.json`).
+- `app/pages/panel.meeko` y `app/pages/color.meeko`: la pestaña **Meeko** y el panel lateral **Meeko Color**. `app/components/`: sus piezas. `app/composables/`: lo que leen de la página inspeccionada. `app/utils/`: lógica pura (protocolo, contraste, textos). `app/chrome.d.ts`: declaraciones de `chrome.devtools`.
+- `public/`: lo que la extensión carga sin compilar: `manifest.json`, `devtools.*` (registra los paneles), `boot.js` (tema) e `icons/`.
+- `scripts/build-extension.ts`: compila en `artifacts/extension`; `scripts/package-zip.ts`: ZIP de esa carpeta; `scripts/store-assets.ts`: iconos y capturas de la ficha (con `assets/meeko-logo.png`); `store/`: textos y gráficos de Chrome Web Store, fuera del ZIP.
+- `tests/*.test.ts`: lógica y paneles compilados en Chrome; `tests/installed.e2e.ts`: extensión real en Chrome for Testing contra la app mínima de `tests/fixture/`; `tests/support/`: la app de ejemplo y el acceso a Chrome DevTools.
+- `.github/workflows/`: `ci.yml` (check y lint) y `publish-devtools.yml` (etiqueta `devtools-v<versión>`, debe coincidir con `public/manifest.json`).
 
 ## Comandos
 
-Requiere Bun 1.5.0 y Node.js 24+: Bun instala, construye, comprueba los tipos y ejecuta las pruebas unitarias; ESLint, Prettier y la prueba con Chrome usan Node.js.
+Requiere Bun 1.5.0 y Node.js 24+: Bun instala, construye, comprueba los tipos y ejecuta las pruebas; Meeko, ESLint y Prettier usan Node.js.
 
 - `bun install`: instala dependencias.
-- `bun run check`: pruebas unitarias y `tsc` con `checkJs`. `bun run lint` y `bun run format:check`: ESLint y Prettier (plugins publicados de Meeko).
+- `bun run build`: compila la extensión en `artifacts/extension` y comprueba los tipos de la app y de las pruebas.
+- `bun run check`: compila, comprueba los tipos de `scripts/` y ejecuta las pruebas. `bun run lint` y `bun run format:check`: ESLint y Prettier (plugins publicados de Meeko).
 - `bun run test:installed`: e2e con Chrome visible (necesita sesión gráfica, o `xvfb-run -a` en Linux; `bunx playwright-core install chromium` o `MEEKO_CHROME_FOR_TESTING`). No va en `check`.
-- `bun run package:zip [--root-layout]`: ZIP en `artifacts/`. `bun run store:assets`: regenera gráficos de la ficha (`MEEKO_CHROME` indica Chrome).
+- `bun run package:zip [--root-layout]`: compila y deja el ZIP en `artifacts/`. `bun run store:assets`: regenera gráficos de la ficha (`MEEKO_CHROME` indica Chrome).
 
 ## Cargar la extensión sin empaquetar
 
-En `chrome://extensions` activa el modo de desarrollador, elige **Cargar descomprimida** y selecciona la raíz de este repositorio. Tras editar un archivo, **Recargar** y reabre DevTools. Para probarla, abre una app Meeko con Vite en desarrollo.
+En `chrome://extensions` activa el modo de desarrollador, elige **Cargar descomprimida** y selecciona `artifacts/extension`, la carpeta que deja `bun run build`. Tras editar un archivo, compila, pulsa **Recargar** y reabre DevTools. Para probarla, abre una app Meeko con Vite en desarrollo.
+
+## Límites de una extensión
+
+- Chrome bloquea los scripts en línea: el tema va en `public/boot.js`, y `build-extension.ts` quita los que escribe Meeko ([meeko#1014](https://github.com/meekojs/meeko/issues/1014)).
+- Los valores de la página inspeccionada no son fiables: pasan por `normalizeSnapshot` o `normalizeColorData` y se pintan siempre como texto.
+- `collectColorData` se envía a la página con `toString()`: no puede usar nada de fuera de la función.
 
 ## Estilo
 
@@ -28,7 +36,7 @@ Identificadores en inglés; comentarios y texto de la interfaz en español, como
 
 ## Pruebas
 
-Añade regresiones de comportamiento y ejecuta sólo las pruebas afectadas: `node --test tests/<archivo>.test.js`. `layout.test.js` y `installed.e2e.js` se omiten o necesitan Chrome. Un cambio de protocolo se prueba subiendo `@meekojs/meeko` y ejecutando `check` y `test:installed`.
+Añade regresiones de comportamiento y ejecuta sólo las pruebas afectadas: `bun run build && bun test tests/<archivo>.test.ts`. Las de los paneles abren lo compilado y se omiten sin Chrome (`MEEKO_CHROME`, el de Windows o el de `bunx playwright-core install chromium`). Un cambio de protocolo se prueba subiendo `@meekojs/meeko` y ejecutando `check` y `test:installed`.
 
 ## Commits
 

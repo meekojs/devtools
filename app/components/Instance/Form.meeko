@@ -1,0 +1,166 @@
+<script lang="ts">
+	import type { DevtoolsForm } from '@meekojs/meeko/devtools'
+
+	import type { InspectedApp } from '../../composables/inspected-app'
+
+	const props = defineProps<{ instanceId: string; form: DevtoolsForm; run: InspectedApp['run'] }>()
+
+	const note = signal<{ text: string; failed: boolean } | null>(null)
+
+	const facts = computed(() => {
+		const { form } = props
+		const modes = Object.entries(form.fieldValidateOn)
+		return [
+			{ label: 'Envíos', value: String(form.submitCount) },
+			{ label: 'Estado', value: formActivityLabel(form) },
+			{ label: 'Último resultado', value: formOutcomeLabel(form.lastOutcome) },
+			{ label: 'Validación', value: formModeLabel(form.validateOn) },
+			...(modes.length > 0 ? [{ label: 'Por campo', value: modes.map(([path, mode]) => `${path}: ${formModeLabel(mode)}`).join(' · ') }] : []),
+			...(form.action === undefined ? [] : [{ label: 'Acción', value: form.action, code: true }]),
+			...Object.entries(form.arrays).map(([path, keys]) => ({ label: `Filas de ${path}`, value: keys.join(', ') || '—', code: true })),
+		]
+	})
+	const messages = computed(() => [...(props.form.error === null ? [] : [{ path: '(formulario)', text: props.form.error }]), ...Object.entries(props.form.messages).map(([path, texts]) => ({ path: path || '(raíz)', text: texts.join(' · ') }))])
+	const values = computed(() => formValueRows(props.form))
+
+	const markColors = { mensaje: 'danger', tocado: 'neutral', cambiado: 'info' } as const
+
+	async function order(command: 'validateForm' | 'resetForm', done: string): Promise<void> {
+		const failure = await props.run(command, props.instanceId, props.form.id)
+		note.value = failure ? { text: `No se pudo: ${failure}`, failed: true } : { text: done, failed: false }
+	}
+</script>
+
+<template>
+	<UICard
+		class="form-card"
+		density="compact"
+		actionsWrap="auto"
+		bind:title="props.form.label"
+		bind:headingLevel="4"
+		bind:description="props.form.id"
+	>
+		<snippet name="actions">
+			<UIButton
+				variant="outline"
+				color="neutral"
+				size="xs"
+				bind:aria-label="`Validar el formulario ${props.form.label}`"
+				on:click="() => order('validateForm', 'Validación iniciada.')"
+			>
+				Validar
+			</UIButton>
+			<UIButton
+				variant="outline"
+				color="neutral"
+				size="xs"
+				bind:aria-label="`Restablecer el formulario ${props.form.label}`"
+				on:click="() => order('resetForm', 'Formulario restablecido.')"
+			>
+				Restablecer
+			</UIButton>
+		</snippet>
+		<div class="form">
+			<p
+				if="note.value"
+				bind:role="note.value.failed ? 'alert' : 'status'"
+				bind:class="note.value.failed ? 'form__note form__note--failed' : 'form__note'"
+				>{note.value.text}</p
+			>
+			<UIDescriptionList
+				class="facts"
+				bind:items="facts.value"
+			/>
+			<div>
+				<h5>Mensajes</h5>
+				<ul if="messages.value.length > 0">
+					<li
+						each:of="messages.value"
+						each:as="message"
+						each:key="message.path"
+						><code>{message.path}</code> <span>{message.text}</span></li
+					>
+				</ul>
+				<p else>Sin mensajes.</p>
+			</div>
+			<div>
+				<h5>Valores</h5>
+				<ul if="values.value.length > 0">
+					<li
+						each:of="values.value"
+						each:as="row"
+						each:key="row.path"
+						bind:data-path="row.path"
+						bind:style="{ paddingInlineStart: `calc(${row.depth} * var(--ui-space-4))` }"
+					>
+						<code>{row.name}: {row.value}</code>
+						<UIBadge
+							each:of="row.marks"
+							each:as="mark"
+							each:key="mark"
+							bind:color="markColors[mark]"
+							>{mark}</UIBadge
+						>
+					</li>
+				</ul>
+				<p else>Sin campos.</p>
+			</div>
+		</div>
+	</UICard>
+</template>
+
+<style scoped>
+	:global(.form-card) {
+		--ui-card-title-size: var(--ui-font-size-md);
+		--ui-card-description-size: var(--ui-font-size-xs);
+	}
+
+	.form {
+		display: grid;
+		gap: var(--ui-space-3);
+	}
+
+	h5,
+	p,
+	ul {
+		margin: 0;
+		padding: 0;
+	}
+
+	h5 {
+		margin-block-end: var(--ui-space-1);
+		font-weight: var(--ui-font-weight-semibold);
+		font-size: var(--ui-font-size-sm);
+	}
+
+	p {
+		color: var(--ui-foreground-muted);
+	}
+
+	.form__note {
+		color: var(--ui-color-success-text);
+	}
+
+	.form__note--failed {
+		color: var(--ui-color-danger-text);
+	}
+
+	ul {
+		display: grid;
+		gap: var(--ui-space-1);
+		list-style: none;
+	}
+
+	li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--ui-space-1) var(--ui-space-2);
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
+	code {
+		min-width: 0;
+	}
+</style>

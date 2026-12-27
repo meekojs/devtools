@@ -1,0 +1,4 @@
+{
+	"extends": "../.meeko/tsconfig.tests.json",
+	"include": ["./**/*.ts", "../app/**/*.d.ts"]
+}

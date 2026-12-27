@@ -1,0 +1,136 @@
+<script lang="ts">
+	import type { DevtoolsInstance } from '@meekojs/meeko/devtools'
+
+	import type { InspectedApp } from '../../composables/inspected-app'
+
+	const props = defineProps<{ instance: DevtoolsInstance; run: InspectedApp['run'] }>()
+
+	const names = computed(() => Object.keys(props.instance.signals))
+	const chosen = signal('')
+	const name = computed(() => (names.value.includes(chosen.value) ? chosen.value : (names.value[0] ?? '')))
+	/** Everything below belongs to one signal of one instance: with another one it does not count. */
+	const target = computed(() => `${props.instance.id}/${name.value}`)
+
+	/** What the user is writing; without it, the field follows the application. */
+	const draft = signal<{ target: string; text: string } | null>(null)
+	const text = computed(() => (draft.value?.target === target.value ? draft.value.text : valueText(props.instance.signals[name.value] ?? null)))
+
+	const result = signal<{ target: string; error?: string } | null>(null)
+	const error = computed(() => (result.value?.target === target.value ? result.value.error : undefined))
+	const applied = computed(() => result.value?.target === target.value && !result.value.error)
+
+	function write(next: string): void {
+		draft.value = { target: target.value, text: next }
+	}
+
+	async function apply(event: SubmitEvent): Promise<void> {
+		event.preventDefault()
+		const edited = target.value
+		const parsed = parseSignalValue(text.value)
+		if (!parsed.ok) {
+			result.value = { target: edited, error: parsed.error }
+			return
+		}
+		const sent = draft.value
+		const failure = await props.run('setSignal', props.instance.id, name.value, parsed.value)
+		if (!failure && draft.value === sent) draft.value = null
+		result.value = failure ? { target: edited, error: `No se pudo editar: ${failure}` } : { target: edited }
+	}
+</script>
+
+<template>
+	<form
+		class="editor"
+		aria-labelledby="editor-title"
+		novalidate
+		on:submit="apply"
+	>
+		<h3 id="editor-title">Editar señal</h3>
+		<UIField
+			id="edit-name"
+			label="Señal"
+		>
+			<snippet
+				name="default"
+				params="id"
+			>
+				<UISelect
+					size="xs"
+					bind:id="id"
+					bind:options="names.value"
+					bind:modelValue="name.value"
+					on:update:modelValue="(next) => (chosen.value = next ?? '')"
+				/>
+			</snippet>
+		</UIField>
+		<UIField
+			id="edit-value"
+			label="Nuevo valor (JSON)"
+			description="Sustituye el valor completo de la señal. El valor mostrado es una copia acotada."
+			bind:error="error.value"
+		>
+			<snippet
+				name="default"
+				params="id, describedBy, invalid"
+			>
+				<UITextarea
+					class="editor__value"
+					size="xs"
+					autoGrow
+					spellcheck="false"
+					bind:rows="1"
+					bind:maxRows="12"
+					bind:id="id"
+					bind:describedBy="describedBy"
+					bind:invalid="invalid"
+					bind:modelValue="text.value"
+					on:update:modelValue="write"
+				/>
+			</snippet>
+		</UIField>
+		<div class="editor__actions">
+			<UIButton
+				type="submit"
+				size="xs"
+			>
+				Aplicar valor
+			</UIButton>
+			<p role="status">{applied.value ? `Señal ${name.value} actualizada.` : ''}</p>
+		</div>
+	</form>
+</template>
+
+<style scoped>
+	.editor {
+		display: grid;
+		gap: var(--ui-space-3);
+		max-width: 40rem;
+	}
+
+	h3,
+	p {
+		margin: 0;
+	}
+
+	h3 {
+		font-weight: var(--ui-font-weight-semibold);
+		font-size: var(--ui-font-size-md);
+	}
+
+	p {
+		color: var(--ui-color-success-text);
+	}
+
+	:global(.editor__value) {
+		/* One line for a number; it grows with the value. */
+		min-height: 0;
+		font-family: var(--ui-font-mono);
+	}
+
+	.editor__actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--ui-space-2);
+	}
+</style>

@@ -1,0 +1,46 @@
+<script lang="ts">
+	import type { Swatch } from '../../utils/color'
+
+	const props = defineProps<{
+		label: string
+		/** El nombre técnico, en el título. */
+		name?: string
+		/** Sin color, la muestra queda rayada. */
+		swatch: Swatch | null
+		/** El valor declarado en la página: en el título o, sin color, en su lugar. */
+		raw?: string
+	}>()
+</script>
+
+<template>
+	<div class="color-row">
+		<span
+			aria-hidden="true"
+			bind:class="props.swatch ? 'chip' : 'chip chip--none'"
+			bind:style="{ backgroundColor: props.swatch?.hex }"
+		/>
+		<span bind:title="props.name">{props.label}</span>
+		<code bind:title="props.raw || undefined">{props.swatch?.hex ?? props.raw ?? ''}</code>
+	</div>
+</template>
+
+<style scoped>
+	.color-row {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		align-items: center;
+		gap: var(--ui-space-2);
+		overflow-wrap: anywhere;
+	}
+
+	.chip {
+		border: 1px solid var(--ui-border-strong);
+		border-radius: var(--ui-radius-sm);
+		width: var(--ui-space-4);
+		height: var(--ui-space-4);
+	}
+
+	.chip--none {
+		background: linear-gradient(to top right, transparent 45%, var(--ui-border-strong) 45% 55%, transparent 55%);
+	}
+</style>

@@ -1,0 +1,102 @@
+<script lang="ts">
+	import type { DevtoolsSnapshot } from '@meekojs/meeko/devtools'
+
+	const props = defineProps<{ snapshot: DevtoolsSnapshot | null }>()
+
+	const emit = defineEmits<{ select: [id: string] }>()
+
+	const kinds = [
+		{ value: 'all', label: 'Todos' },
+		{ value: 'signal', label: 'Señales' },
+		{ value: 'activity', label: 'Navegación y datos' },
+	]
+	const kind = signal('all')
+	const onlySelected = signal(false)
+	/** Navigation and data belong to the application, not to an instance. */
+	const byInstance = computed(() => onlySelected.value && kind.value !== 'activity')
+
+	const instances = computed(() => new Map(props.snapshot?.instances.map((instance) => [instance.id, instance])))
+	const events = computed(() => {
+		const selectedId = props.snapshot?.selectedId
+		return (props.snapshot?.events ?? [])
+			.filter((event) => !byInstance.value || event.instanceId === selectedId)
+			.filter((event) => kind.value === 'all' || (kind.value === 'signal' ? event.kind === 'signal' : event.kind === 'navigation' || event.kind === 'data'))
+			.reverse()
+	})
+	const emptyText = computed(() => (byInstance.value && !props.snapshot?.selectedId ? 'Selecciona una instancia para ver sus eventos.' : 'Sin eventos registrados.'))
+</script>
+
+<template>
+	<section
+		class="events"
+		aria-labelledby="events-title"
+	>
+		<header>
+			<h2 id="events-title"
+				>Eventos <span>{events.value.length}</span></h2
+			>
+			<UISegmentedControl
+				name="event-kind"
+				size="sm"
+				label="Tipo de evento"
+				model="kind"
+				bind:options="kinds"
+			/>
+			<UICheckbox
+				size="xs"
+				label="Sólo la instancia seleccionada"
+				model="onlySelected"
+				bind:disabled="kind.value === 'activity'"
+			/>
+		</header>
+		<ol if="events.value.length > 0">
+			<EventRow
+				each:of="events.value"
+				each:as="event"
+				each:key="event.id"
+				bind:event="event"
+				bind:instance="instances.value.get(event.instanceId)"
+				on:select="(id) => emit('select', id)"
+			/>
+		</ol>
+		<p else-if="props.snapshot">{emptyText.value}</p>
+	</section>
+</template>
+
+<style scoped>
+	header {
+		display: flex;
+		position: sticky;
+		top: 0;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--ui-space-1-5) var(--ui-space-3);
+		z-index: 1;
+		border-bottom: 1px solid var(--ui-border);
+		background: var(--ui-surface);
+		padding: var(--ui-space-1-5) var(--ui-space-3);
+	}
+
+	h2 {
+		margin: 0;
+		font-weight: var(--ui-font-weight-semibold);
+		font-size: var(--ui-font-size-sm);
+	}
+
+	h2 span,
+	p {
+		color: var(--ui-foreground-muted);
+		font-weight: var(--ui-font-weight-regular);
+	}
+
+	ol {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	p {
+		margin: 0;
+		padding: var(--ui-space-3);
+	}
+</style>

@@ -1,0 +1,59 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender', head: () => ({ title: 'Meeko Color' }) })
+</script>
+
+<script lang="ts">
+	const color = useInspectedColor()
+</script>
+
+<template>
+	<UIPage class="color">
+		<header>
+			<h1>Contraste</h1>
+			<UIButton
+				variant="outline"
+				color="neutral"
+				size="xs"
+				on:click="color.measure"
+			>
+				Actualizar
+			</UIButton>
+		</header>
+		<UIAlert
+			if="color.failure.value"
+			color="danger"
+			title="No se pudo medir el elemento"
+			bind:description="color.failure.value"
+		/>
+		<ColorReport
+			else-if="color.report.value"
+			bind:report="color.report.value"
+		/>
+		<UIEmpty
+			else
+			title="Selecciona un elemento en Elements"
+			description="Verás su contraste y, si la página usa @meekojs/ui, su superficie y su tono."
+		/>
+	</UIPage>
+</template>
+
+<style scoped>
+	:global(.color) {
+		display: grid;
+		align-content: start;
+		gap: var(--ui-space-4);
+		padding: var(--ui-space-3);
+	}
+
+	header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+	}
+
+	h1 {
+		margin: 0;
+		font-weight: var(--ui-font-weight-semibold);
+		font-size: var(--ui-font-size-md);
+	}
+</style>

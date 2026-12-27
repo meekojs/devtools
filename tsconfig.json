@@ -1,15 +1,10 @@
 {
-	"compilerOptions": {
-		"allowJs": true,
-		"checkJs": true,
-		"noEmit": true,
-		"strict": true,
-		"target": "ES2022",
-		"module": "NodeNext",
-		"moduleResolution": "NodeNext",
-		"lib": ["ES2022", "DOM"],
-		"types": [],
-		"skipLibCheck": true
-	},
-	"include": ["*.js", "*.d.ts"]
+	"files": [],
+	"references": [
+		{ "path": "./.meeko/tsconfig.app.json" },
+		{ "path": "./.meeko/tsconfig.server.json" },
+		{ "path": "./.meeko/tsconfig.shared.json" },
+		{ "path": "./.meeko/tsconfig.config.json" },
+		{ "path": "./.meeko/tsconfig.tests.json" }
+	]
 }

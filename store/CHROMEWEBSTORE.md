@@ -1,6 +1,6 @@
 # Ficha de Chrome Web Store: Meeko DevTools
 
-> Última actualización: 2026-12-24
+> Última actualización: 2026-12-27
 
 Este archivo es la fuente de los textos y recursos que se copian en el [panel de desarrollador](https://chrome.google.com/webstore/devconsole) al enviar la extensión. No va dentro del ZIP. El alta de la cuenta y los secretos del workflow están en el [README](../README.md#publicación-en-la-chrome-web-store-pendiente).
 
@@ -10,7 +10,7 @@ Este archivo es la fuente de los textos y recursos que se copian en el [panel de
 
 **Meeko DevTools**
 
-**Descripción corta** (132 caracteres como máximo; es la `description` de `manifest.json`)
+**Descripción corta** (132 caracteres como máximo; es la `description` de `public/manifest.json`)
 
 ```text
 Inspecciona componentes, señales y eventos de Meeko en desarrollo.
@@ -27,6 +27,7 @@ FUNCIONES
 • Editar señal: cambia el valor de una señal y comprueba el resultado en la página al momento.
 • Línea de tiempo: cada cambio de señal indica qué línea del archivo lo escribió y qué partes de la plantilla dependen de él.
 • Navegación y datos: duración de cada navegación y de cada carga de datos, con su ruta y su origen (servidor, cliente, estático o caché).
+• Formularios: valores, mensajes y estado de cada useForm, con botones para validarlo y restablecerlo.
 • Resaltar: localiza en la página el elemento de una instancia.
 • Punto de parada: pausa la ejecución cuando cambia una señal del componente elegido.
 • Meeko Color: en el panel lateral de Elementos, mide el contraste del elemento seleccionado según WCAG 2 e indica su tono y su superficie.
@@ -65,7 +66,7 @@ Todos se regeneran con `bun run store:assets`. Las capturas salen del panel real
 
 | Recurso                    | Medidas  | Archivo                               |
 | -------------------------- | -------- | ------------------------------------- |
-| Icono de la tienda         | 128×128  | `../icons/icon-128.png`               |
+| Icono de la tienda         | 128×128  | `../public/icons/icon-128.png`        |
 | Captura 1: componentes     | 1280×800 | `screenshot-1-componentes.png`        |
 | Captura 2: línea de tiempo | 1280×800 | `screenshot-2-linea-de-tiempo.png`    |
 | Captura 3: navegación      | 1280×800 | `screenshot-3-navegacion-y-datos.png` |
@@ -75,12 +76,12 @@ No hay imagen de marquesina (1400×560); es opcional y sólo se usa si la tienda
 
 ## Permisos
 
-`manifest.json` no declara `permissions`, `host_permissions`, scripts de contenido ni service worker, así que el formulario no pide ninguna justificación de permisos y Chrome no muestra avisos al instalar.
+`public/manifest.json` no declara `permissions`, `host_permissions`, scripts de contenido ni service worker, así que el formulario no pide ninguna justificación de permisos y Chrome no muestra avisos al instalar.
 
 Si el revisor pregunta cómo lee la página sin permisos de host:
 
 ```text
-La extensión sólo declara una página de DevTools. Lee el estado de la aplicación con chrome.devtools.inspectedWindow.eval, que únicamente actúa sobre la pestaña que el usuario está inspeccionando y mientras DevTools está abierto. Las expresiones evaluadas están incluidas en el paquete: leen window.__MEEKO_DEVTOOLS__.snapshot() e invocan una lista cerrada de cuatro órdenes (select, highlight, setBreakpoint y setSignal). No se descarga ni se ejecuta código remoto.
+La extensión sólo declara una página de DevTools. Lee el estado de la aplicación con chrome.devtools.inspectedWindow.eval, que únicamente actúa sobre la pestaña que el usuario está inspeccionando y mientras DevTools está abierto. Las expresiones evaluadas están incluidas en el paquete: leen window.__MEEKO_DEVTOOLS__.snapshot() e invocan una lista cerrada de seis órdenes (select, highlight, setBreakpoint, setSignal, validateForm y resetForm). No se descarga ni se ejecuta código remoto.
 ```
 
 **¿Usa código remoto?** No.
@@ -89,7 +90,7 @@ La extensión sólo declara una página de DevTools. Lee el estado de la aplicac
 
 **¿Recoge datos del usuario?** No. En el formulario de prácticas de privacidad no se marca ninguna categoría (identificación personal, salud, finanzas, autenticación, comunicaciones, ubicación, historial web, actividad del usuario, contenido de sitios web).
 
-El panel lee props y señales de la página inspeccionada para mostrarlas; esos valores se quedan en la memoria del panel, no se guardan (`chrome.storage` no se usa) y no se transmiten (el código no hace ninguna petición de red).
+El panel lee props y señales de la página inspeccionada para mostrarlas; esos valores se quedan en la memoria del panel, no se guardan (`chrome.storage` no se usa) y no se transmiten (los paneles sólo cargan los archivos de la propia extensión; una prueba falla si piden otra cosa).
 
 Certificaciones que se marcan:
 
@@ -114,7 +115,7 @@ Los completa quien registre la cuenta; no se guardan en el repositorio.
 
 ## Antes de cada envío
 
-1. Sube `version` en `manifest.json`: la tienda rechaza una versión igual o inferior a la publicada.
+1. Sube `version` en `public/manifest.json`: la tienda rechaza una versión igual o inferior a la publicada.
 2. `bun run check` y `bun run test:installed`.
 3. Si cambió la interfaz, `bun run store:assets` y sube las capturas nuevas.
 4. Si el manifiesto pasa a declarar algún permiso o el código empieza a guardar o enviar datos, actualiza esta ficha, la sección «Privacidad» de la documentación y el formulario de la tienda antes de enviar.

@@ -1,0 +1,27 @@
+<template>
+	<MeekoOutlet />
+</template>
+
+<style>
+	/* A dense tool inside Chrome DevTools: every size of UI is in rem, so this scales them all. */
+	:root {
+		scrollbar-gutter: auto;
+		font-size: 93.75%;
+
+		/* The values here are data, not samples of code: their frame does not ask for attention. */
+		--ui-color-code-border: var(--ui-border);
+		--ui-color-code-header: var(--ui-panel);
+	}
+
+	/* Chrome DevTools gives its own font to the body of a panel. */
+	body {
+		font-size: var(--ui-font-size-sm);
+		font-family: var(--ui-font-sans);
+	}
+
+	/* As many columns as fit in the pane, which is narrower than the window that UIDescriptionList measures. */
+	.facts {
+		grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr));
+		gap: var(--ui-space-2) var(--ui-space-4);
+	}
+</style>
