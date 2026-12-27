@@ -2,7 +2,6 @@ node_modules/
 artifacts/
 .meeko/
 .env
-.pnpm-store/
 *.tsbuildinfo
 *.zip
 
