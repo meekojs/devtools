@@ -1,0 +1,15 @@
+<script lang="ts">
+	const props = defineProps<{
+		/** `null` si no se pudo medir. */
+		pass: boolean | null
+	}>()
+
+	const verdict = computed(() => {
+		if (props.pass === null) return { color: 'neutral' as const, text: 'Sin medir' }
+		return props.pass ? { color: 'success' as const, text: 'Cumple' } : { color: 'danger' as const, text: 'No cumple' }
+	})
+</script>
+
+<template>
+	<UIBadge bind:color="verdict.value.color">{verdict.value.text}</UIBadge>
+</template>

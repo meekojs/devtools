@@ -1,0 +1,163 @@
+<script lang="ts">
+	import type { ContrastReport } from '../../utils/color'
+
+	const props = defineProps<{ report: ContrastReport }>()
+
+	const context = computed(() => [...props.report.context, props.report.focus, props.report.outline].filter((measure) => measure !== null))
+
+	function distanceText(distance: number): string {
+		if (distance === 0) return 'Es el propio elemento.'
+		return distance === 1 ? 'A 1 nivel por encima.' : `A ${distance} niveles por encima.`
+	}
+</script>
+
+<template>
+	<section
+		aria-labelledby="color-text"
+		data-section="text"
+	>
+		<h2 id="color-text">Texto</h2>
+		<p data-element
+			><code>{props.report.element}</code></p
+		>
+		<p class="ratio"
+			><strong>{props.report.text.ratioText}</strong> <span>{props.report.text.large ? 'Texto grande' : 'Texto normal'} ({Math.round(props.report.text.fontSize * 10) / 10} px)</span></p
+		>
+		<ColorRow
+			label="Texto"
+			bind:swatch="props.report.text.foreground"
+		/>
+		<ColorRow
+			label="Fondo efectivo"
+			bind:swatch="props.report.text.background"
+		/>
+		<ul>
+			<li
+				each:of="props.report.text.checks"
+				each:as="check"
+				each:key="check.id"
+				bind:data-check="check.id"
+				bind:data-applies="check.applies ? 'true' : undefined"
+			>
+				<span>{check.label} ({formatMinimum(check.min)})</span>
+				<ColorVerdict bind:pass="check.pass" />
+			</li>
+		</ul>
+		<p
+			if="props.report.text.uncertain"
+			class="note">Un fondo con imagen o degradado no se resuelve a un color: la medición es aproximada.</p>
+	</section>
+
+	<section
+		if="props.report.surface"
+		aria-labelledby="color-surface"
+		data-section="surface"
+	>
+		<h2 id="color-surface">Superficie</h2>
+		<p data-element
+			><code>{props.report.surface.kind === 'class' ? `${props.report.surface.className} · ${props.report.surface.description}` : props.report.surface.description}</code></p
+		>
+		<p
+			if="props.report.surface.kind === 'class'"
+			class="note"
+			>{distanceText(props.report.surface.distance)}</p
+		>
+		<ColorRow
+			label="--ui-surface"
+			bind:swatch="props.report.surface.token"
+			bind:raw="props.report.surface.raw"
+		/>
+	</section>
+
+	<section
+		if="props.report.tone"
+		aria-labelledby="color-tone"
+		data-section="tone"
+	>
+		<h2 id="color-tone">Tono</h2>
+		<p data-element
+			><code>{props.report.tone.className} · {props.report.tone.own ? 'del propio elemento' : props.report.tone.description}</code></p
+		>
+		<ColorMeasure
+			each:of="props.report.tone.items"
+			each:as="measure"
+			each:key="measure.name"
+			bind:measure="measure"
+		/>
+	</section>
+
+	<section
+		if="props.report.hasUi"
+		aria-labelledby="color-context"
+		data-section="context"
+	>
+		<h2 id="color-context">Contexto</h2>
+		<ColorMeasure
+			each:of="context.value"
+			each:as="measure"
+			each:key="measure.name"
+			bind:measure="measure"
+		/>
+	</section>
+	<p
+		else
+		class="note"
+		data-section="no-ui">Esta página no usa @meekojs/ui (no define --ui-surface): sólo se mide el contraste del texto.</p>
+</template>
+
+<style scoped>
+	section {
+		display: grid;
+		gap: var(--ui-space-2);
+		border-top: 1px solid var(--ui-border);
+		padding-top: var(--ui-space-3);
+		min-width: 0;
+	}
+
+	h2,
+	p,
+	ul {
+		margin: 0;
+		padding: 0;
+	}
+
+	h2 {
+		font-weight: var(--ui-font-weight-semibold);
+		font-size: var(--ui-font-size-sm);
+	}
+
+	p {
+		overflow-wrap: anywhere;
+	}
+
+	.note,
+	.ratio span {
+		color: var(--ui-foreground-muted);
+	}
+
+	.ratio strong {
+		font-weight: var(--ui-font-weight-semibold);
+		font-size: var(--ui-font-size-2xl);
+		font-variant-numeric: tabular-nums;
+	}
+
+	ul {
+		display: grid;
+		gap: var(--ui-space-1);
+		list-style: none;
+	}
+
+	li {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--ui-space-2);
+		color: var(--ui-foreground-muted);
+	}
+
+	/* The one that the size of this text has to meet. */
+	li[data-applies] {
+		color: var(--ui-foreground);
+		font-weight: var(--ui-font-weight-medium);
+	}
+</style>

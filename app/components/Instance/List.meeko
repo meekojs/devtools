@@ -1,0 +1,136 @@
+<script lang="ts">
+	import type { DevtoolsSnapshot } from '@meekojs/meeko/devtools'
+
+	const props = defineProps<{ snapshot: DevtoolsSnapshot | null }>()
+
+	const emit = defineEmits<{ select: [id: string] }>()
+
+	const filter = signal('')
+
+	const groups = computed(() => {
+		const text = filter.value.trim().toLocaleLowerCase()
+		return groupInstances(props.snapshot?.instances ?? []).filter((group) => `${group.name} ${group.file}`.toLocaleLowerCase().includes(text))
+	})
+
+	/** The arrows go from one instance to the next, also between components. */
+	function moveFocus(event: KeyboardEvent & { readonly currentTarget: HTMLElement }): void {
+		if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+		const buttons = [...event.currentTarget.querySelectorAll('button')]
+		const next = buttons[buttons.findIndex((button) => button === document.activeElement) + (event.key === 'ArrowDown' ? 1 : -1)]
+		if (!next) return
+		next.focus()
+		event.preventDefault()
+	}
+</script>
+
+<template>
+	<section
+		class="instances"
+		aria-labelledby="instances-title"
+	>
+		<header>
+			<h2 id="instances-title"
+				>Instancias <span>{props.snapshot?.instances.length ?? 0}</span></h2
+			>
+			<UIInput
+				type="search"
+				size="xs"
+				aria-label="Filtrar componentes"
+				placeholder="Nombre o archivo"
+				autocomplete="off"
+				model="filter"
+			/>
+		</header>
+		<div on:keydown="moveFocus">
+			<section
+				each:of="groups.value"
+				each:as="group"
+				each:key="group.key"
+				bind:aria-label="group.name"
+			>
+				<h3 bind:title="group.file"
+					>{group.name} <span>{group.instances.length}</span></h3
+				>
+				<UIItemGroup
+					layout="spaced"
+					class="instances__group"
+				>
+					<UIItem
+						each:of="group.instances"
+						each:as="instance"
+						each:key="instance.id"
+						as="li"
+						type="button"
+						size="sm"
+						class="instances__item"
+						bind:selected="instance.id === props.snapshot?.selectedId"
+						on:click="() => emit('select', instance.id)"
+					>
+						<snippet name="title">
+							<span class="ui-sr-only">{`${instance.name}, instancia `}</span>
+							<code>{instance.id}</code>
+						</snippet>
+						<snippet name="meta">
+							<UIStatusDot
+								if="instance.breakpoint"
+								color="danger"
+								label="breakpoint activo"
+							/>
+						</snippet>
+					</UIItem>
+				</UIItemGroup>
+			</section>
+		</div>
+		<p if="props.snapshot && groups.value.length === 0">{filter.value.trim() ? 'No hay componentes que coincidan.' : 'Todavía no hay instancias hidratadas.'}</p>
+	</section>
+</template>
+
+<style scoped>
+	.instances {
+		padding-block-end: var(--ui-space-3);
+	}
+
+	header {
+		display: grid;
+		position: sticky;
+		top: 0;
+		gap: var(--ui-space-1-5);
+		z-index: 1;
+		background: var(--ui-surface);
+		padding: var(--ui-space-2) var(--ui-space-3);
+	}
+
+	h2,
+	h3 {
+		margin: 0;
+		font-weight: var(--ui-font-weight-semibold);
+		font-size: var(--ui-font-size-sm);
+	}
+
+	h2 span,
+	h3 span,
+	p {
+		color: var(--ui-foreground-muted);
+		font-weight: var(--ui-font-weight-regular);
+	}
+
+	:global(.instances__group) {
+		gap: 0;
+	}
+
+	:global(.instances__item) {
+		border-radius: 0;
+		padding-block: var(--ui-space-1);
+		font-size: var(--ui-font-size-sm);
+	}
+
+	h3 {
+		padding: var(--ui-space-1) var(--ui-space-3);
+		overflow-wrap: anywhere;
+	}
+
+	p {
+		margin: 0;
+		padding-inline: var(--ui-space-3);
+	}
+</style>

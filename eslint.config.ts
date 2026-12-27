@@ -47,13 +47,13 @@ export default defineEslint(
 	{
 		// Node scripts that also hold callbacks evaluated in a browser page (Playwright `evaluate`).
 		name: 'meeko/browser-automation',
-		files: ['tests/**', 'scripts/store-assets.mjs'],
+		files: ['tests/**', 'scripts/store-assets.ts'],
 		languageOptions: { globals: { ...globals.node, ...globals.browser } },
 	},
 	{
-		// Chrome DevTools extension pages; its tests and scripts run in Node.
+		// What the extension loads as it is, without a build.
 		name: 'meeko/devtools-extension',
-		files: ['*.js'],
+		files: ['public/*.js'],
 		languageOptions: { globals: { ...globals.browser, ...globals.webextensions } },
 	},
 )

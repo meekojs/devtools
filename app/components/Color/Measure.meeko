@@ -1,0 +1,41 @@
+<script lang="ts">
+	import type { TokenContrast } from '../../utils/color'
+
+	const props = defineProps<{ measure: TokenContrast }>()
+
+	const text = computed(() => (props.measure.ratio === null ? props.measure.ratioText : `${props.measure.ratioText} sobre ${props.measure.against} (mín. ${formatMinimum(props.measure.min)})`))
+</script>
+
+<template>
+	<div
+		class="measure"
+		bind:data-token="props.measure.name"
+	>
+		<ColorRow
+			bind:label="props.measure.label"
+			bind:name="props.measure.name"
+			bind:swatch="props.measure.swatch"
+			bind:raw="props.measure.raw"
+		/>
+		<div class="measure__result">
+			<span>{text.value}</span>
+			<ColorVerdict bind:pass="props.measure.pass" />
+		</div>
+	</div>
+</template>
+
+<style scoped>
+	.measure {
+		display: grid;
+		gap: var(--ui-space-0-5);
+	}
+
+	.measure__result {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--ui-space-2);
+		padding-inline-start: calc(var(--ui-space-4) + var(--ui-space-2));
+		color: var(--ui-foreground-muted);
+	}
+</style>

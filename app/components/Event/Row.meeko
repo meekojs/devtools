@@ -1,0 +1,130 @@
+<script lang="ts">
+	import type { DevtoolsEvent, DevtoolsInstance } from '@meekojs/meeko/devtools'
+
+	const props = defineProps<{
+		event: DevtoolsEvent
+		/** La instancia del evento, si sigue en la página. */
+		instance: DevtoolsInstance | undefined
+	}>()
+
+	const emit = defineEmits<{ select: [id: string] }>()
+
+	const time = computed(() => eventTime(props.event.at))
+	const name = computed(() => {
+		if (props.event.activity) return props.event.kind === 'navigation' ? 'Navegación' : 'Datos'
+		return props.event.componentName ?? props.instance?.name ?? props.event.instanceId
+	})
+	const file = computed(() => props.event.file ?? props.instance?.file ?? '')
+	const detail = computed(() => {
+		const { kind, detail: text = '', value } = props.event
+		if (kind !== 'signal') return text
+		return `${text || 'Señal'}${value === undefined ? '' : ` → ${valueLine(value)}`}`
+	})
+	const reads = computed(() => (props.event.kind === 'signal' ? (props.event.reads ?? []) : []))
+	const write = computed(() => (props.event.kind === 'signal' ? props.event.write : undefined))
+</script>
+
+<template>
+	<li bind:data-kind="props.event.kind">
+		<time bind:datetime="time.value.iso">{time.value.text}</time>
+		<strong>{props.event.kind}</strong>
+		<div class="source">
+			<UIButton
+				if="props.instance"
+				variant="link"
+				class="source__button"
+				size="xs"
+				bind:title="file.value || undefined"
+				bind:aria-label="`Seleccionar ${name.value}, instancia ${props.event.instanceId}`"
+				on:click="() => emit('select', props.event.instanceId)"
+				>{name.value}</UIButton
+			>
+			<span
+				else
+				bind:title="file.value || undefined"
+				>{name.value}</span
+			>
+			<small>{props.event.instanceId}{file.value ? ` · ${file.value}` : ''}</small>
+		</div>
+		<div class="detail">
+			<code>{detail.value}</code>
+			<small if="write.value"
+				>{writeLabel(write.value)
+				}<template if="write.value.kind === 'assignment'"
+					>: <code>{write.value.expression}</code></template
+				></small
+			>
+			<UIDisclosure
+				if="reads.value.length > 0"
+				bind:summary="reads.value.length === 1 ? '1 lectura depende de la señal' : `${reads.value.length} lecturas dependen de la señal`"
+			>
+				<ul>
+					<li
+						each:of="reads.value"
+						each:as="read"
+						><code>{read.file}:{read.line}:{read.column}</code> {readKindLabel(read)}: <code>{read.expression}</code></li
+					>
+				</ul>
+			</UIDisclosure>
+		</div>
+	</li>
+</template>
+
+<style scoped>
+	li[data-kind] {
+		display: grid;
+		grid-template-columns: 5rem 5.5rem minmax(0, 1fr) minmax(0, 2fr);
+		align-items: baseline;
+		gap: var(--ui-space-1) var(--ui-space-3);
+		border-bottom: 1px solid var(--ui-border);
+		padding: var(--ui-space-1-5) var(--ui-space-3);
+		overflow-wrap: anywhere;
+	}
+
+	time,
+	small {
+		color: var(--ui-foreground-muted);
+		font-size: var(--ui-font-size-xs);
+	}
+
+	time {
+		font-variant-numeric: tabular-nums;
+	}
+
+	strong {
+		font-weight: var(--ui-font-weight-medium);
+	}
+
+	.source,
+	.detail {
+		display: grid;
+		justify-items: start;
+		gap: var(--ui-space-0-5);
+	}
+
+	/* In line with the text under it. */
+	:global(.source__button) {
+		padding-inline: 0;
+	}
+
+	.detail > code {
+		white-space: pre-wrap;
+	}
+
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	@media (width < 40rem) {
+		li[data-kind] {
+			grid-template-columns: auto minmax(0, 1fr);
+		}
+
+		.source,
+		.detail {
+			grid-column: 1 / -1;
+		}
+	}
+</style>

@@ -26,6 +26,9 @@ jobs:
         with:
           node-version: '24'
       - run: bun install --frozen-lockfile
-      # Protocolo, manifiesto y ZIP, layout del panel (se omite sin Chrome) y `tsc` con checkJs.
+      # Compila la extensión, comprueba los tipos y prueba el protocolo, el ZIP y los paneles en Chrome.
+      - run: bunx playwright-core install --with-deps chromium
       - run: bun run check
       - run: bun run lint
+      - name: Extensión instalada en Chrome for Testing
+        run: xvfb-run -a bun run test:installed

@@ -1,10 +1,13 @@
+import type { DevtoolsReadKind, DevtoolsReadSite } from '@meekojs/meeko/devtools'
+
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { commandExpression, formModeLabel, formOutcomeLabel, groupInstances, normalizeCommandResult, normalizeSnapshot, parseSignalValue, protocolMismatch, readKindLabel, snapshotExpression, SUPPORTED_PROTOCOL_VERSION, writeLabel } from '../protocol.js'
+import { eventTime, formActivityLabel, formModeLabel, formOutcomeLabel, readKindLabel, valueLine, valueText, writeLabel } from '../app/utils/labels'
+import { commandExpression, groupInstances, normalizeCommandResult, normalizeSnapshot, parseSignalValue, protocolMismatch, snapshotExpression, SUPPORTED_PROTOCOL_VERSION } from '../app/utils/protocol'
 
 /** Evalúa una expresión del puente contra un `window` simulado, como haría `inspectedWindow.eval`. */
-function evaluateWith(bridge, expression) {
+function evaluateWith(bridge: unknown, expression: string): unknown {
 	return new Function('window', `return ${expression};`)({ __MEEKO_DEVTOOLS__: bridge })
 }
 
@@ -25,9 +28,9 @@ test('normaliza navegación y datos con metadatos acotados sin aceptar URLs o du
 		],
 	})
 	assert.ok(snapshot)
-	assert.deepEqual(snapshot.events[0].activity, { operationId: 1, route: '/users/[id]', phase: 'commit', durationMs: 12.5 })
-	assert.deepEqual(snapshot.events[1].activity, { operationId: 2, route: null, phase: 'ready', source: 'cache' })
-	assert.equal(snapshot.events[2].activity, undefined)
+	assert.deepEqual(snapshot.events[0]?.activity, { operationId: 1, route: '/users/[id]', phase: 'commit', durationMs: 12.5 })
+	assert.deepEqual(snapshot.events[1]?.activity, { operationId: 2, route: null, phase: 'ready', source: 'cache' })
+	assert.equal(snapshot.events[2]?.activity, undefined)
 })
 
 test('los comandos sólo aceptan operaciones conocidas y codifican los argumentos', () => {
@@ -35,15 +38,15 @@ test('los comandos sólo aceptan operaciones conocidas y codifican los argumento
 	const expression = commandExpression('select', [maliciousId])
 	assert.match(expression, /bridge\.select\(/)
 	assert.ok(expression.includes(JSON.stringify(maliciousId)))
-	assert.throws(() => commandExpression('constructor', []), TypeError)
-	assert.throws(() => commandExpression('snapshot', []), TypeError)
+	assert.throws(() => commandExpression('constructor' as never, [] as never), TypeError)
+	assert.throws(() => commandExpression('snapshot' as never, [] as never), TypeError)
 })
 
 test('setSignal forma parte de la lista cerrada y devuelve el resultado del runtime', () => {
-	const calls = []
+	const calls: unknown[] = []
 	const bridge = {
 		protocolVersion: 1,
-		setSignal(id, name, value) {
+		setSignal(id: string, name: string, value: unknown) {
 			calls.push([id, name, value])
 			return name === 'count' ? { ok: true } : { ok: false, error: 'no writable signal' }
 		},
@@ -126,7 +129,7 @@ test('normaliza la captura y descarta eventos con marcas temporales inválidas',
 })
 
 test('normaliza lecturas de computed, condiciones, listas y props y el origen de la escritura', () => {
-	const read = (kind, extra = {}) => ({ file: '/A.meeko', line: 2, column: 3, expression: 'count.value', kind, ...extra })
+	const read = (kind: string, extra: object = {}) => ({ file: '/A.meeko', line: 2, column: 3, expression: 'count.value', kind: kind as DevtoolsReadKind, ...extra }) satisfies DevtoolsReadSite
 	const snapshot = normalizeSnapshot({
 		protocolVersion: 1,
 		instances: [],
@@ -187,7 +190,7 @@ test('agrupa instancias del mismo componente', () => {
 })
 
 /** Una instancia con un formulario completo, como la envía un runtime 1.15. */
-function formInstance(form = {}) {
+function formInstance(form: object = {}) {
 	return {
 		id: 'meeko-1',
 		name: 'Signup',
@@ -301,14 +304,14 @@ test('un runtime sin formularios (anterior a 1.15) o con datos corruptos no romp
 })
 
 test('validateForm y resetForm forman parte de la lista cerrada y fallan con limpieza si el runtime no los tiene', () => {
-	const calls = []
+	const calls: unknown[] = []
 	const bridge = {
 		protocolVersion: 1,
-		validateForm(instanceId, formId) {
+		validateForm(instanceId: string, formId: string) {
 			calls.push(['validate', instanceId, formId])
 			return formId === 'form-1' ? { ok: true } : { ok: false, error: 'Unknown form' }
 		},
-		resetForm(instanceId, formId) {
+		resetForm(instanceId: string, formId: string) {
 			calls.push(['reset', instanceId, formId])
 			return { ok: true }
 		},
@@ -324,7 +327,7 @@ test('validateForm y resetForm forman parte de la lista cerrada y fallan con lim
 	])
 	// Un runtime anterior a 1.15 no tiene las órdenes: el resultado es un rechazo, no una excepción.
 	assert.deepEqual(evaluateWith({ protocolVersion: 1, setSignal: () => ({ ok: true }) }, commandExpression('resetForm', ['meeko-1', 'form-1'])), { ok: false, error: 'Meeko DevTools unavailable' })
-	assert.throws(() => commandExpression('validate', []), TypeError)
+	assert.throws(() => commandExpression('validate' as never, [] as never), TypeError)
 })
 
 test('describe en español el modo y el resultado del último envío', () => {
@@ -336,4 +339,27 @@ test('describe en español el modo y el resultado del último envío', () => {
 	assert.equal(formOutcomeLabel({ status: 'invalid', message: 'Revisa' }), 'Datos no válidos: Revisa')
 	assert.equal(formOutcomeLabel({ status: 'error' }), 'Error')
 	assert.equal(formOutcomeLabel({ status: 'skipped' }), 'Omitido')
+})
+
+test('acota lo que enseña de un valor y no falla con uno que no es JSON', () => {
+	const circular: Record<string, unknown> = {}
+	circular.self = circular
+	assert.equal(valueText(undefined), '—')
+	assert.equal(valueText({ a: 1 }), '{\n  "a": 1\n}')
+	assert.equal(valueLine({ a: 1 }), '{"a":1}')
+	assert.equal(valueText(circular), '(valor no serializable)')
+	assert.match(valueText('x'.repeat(200_000)), /^.{100000}\n… \(valor truncado\)$/)
+})
+
+test('la hora de un evento es la local, o los segundos desde la carga si el runtime no da la fecha', () => {
+	assert.deepEqual(eventTime(1234), { text: '1.23 s' })
+	const at = Date.UTC(2026, 0, 1)
+	assert.deepEqual(eventTime(at), { text: new Date(at).toLocaleTimeString(), iso: '2026-01-01T00:00:00.000Z' })
+})
+
+test('resume lo que hace un formulario', () => {
+	const [form] = normalizeSnapshot({ protocolVersion: 1, instances: [formInstance()], events: [] })?.instances[0]?.forms ?? []
+	assert.ok(form)
+	assert.equal(formActivityLabel(form), 'enviando, pendiente')
+	assert.equal(formActivityLabel({ ...form, submitting: false, pending: false }), 'en reposo')
 })

@@ -1,0 +1,153 @@
+<script server lang="ts">
+	export const route = definePage({ render: 'prerender', head: () => ({ title: 'Meeko DevTools' }) })
+</script>
+
+<script lang="ts">
+	const app = useInspectedApp()
+
+	const narrow = signal(false)
+	const orientation = computed(() => (narrow.value ? ('vertical' as const) : ('horizontal' as const)))
+
+	const areas = [
+		{ id: 'instances', label: 'Instancias', defaultSize: 65, minSize: 25 },
+		{ id: 'events', label: 'Eventos', defaultSize: 35, minSize: 12 },
+	]
+	const panes = [
+		{ id: 'list', label: 'Lista de instancias', defaultSize: 28, minSize: 15 },
+		{ id: 'detail', label: 'Detalle de la instancia', defaultSize: 72, minSize: 30 },
+	]
+
+	const status = computed(() => {
+		const { state } = app.connection.value
+		if (state === 'searching') return { color: 'neutral' as const, text: 'Buscando Meeko' }
+		if (state === 'connected') return { color: 'success' as const, text: 'Meeko activo' }
+		return { color: 'warning' as const, text: { missing: 'Meeko no detectado', incompatible: 'Protocolo no compatible', failed: 'Sin conexión' }[state] }
+	})
+
+	/** Why there is nothing to inspect; without it, the panes are shown. */
+	const unavailable = computed(() => {
+		const connection = app.connection.value
+		if (connection.state === 'missing') return { title: 'Meeko no detectado', description: 'Abre una aplicación Meeko con Vite en desarrollo y espera a que se hidrate.' }
+		if (connection.state === 'incompatible') return { title: 'Versión de protocolo no compatible', description: connection.reason }
+		if (connection.state === 'failed') return { title: 'No se puede leer la página', description: connection.reason }
+		return null
+	})
+
+	onMounted(() => {
+		const query = matchMedia('(width < 40rem)')
+		const update = (): void => {
+			narrow.value = query.matches
+		}
+		update()
+		query.addEventListener('change', update)
+		return () => query.removeEventListener('change', update)
+	})
+</script>
+
+<template>
+	<UIPage class="panel">
+		<header class="panel__bar">
+			<h1>Componentes</h1>
+			<div role="status">
+				<UIBadge
+					dot
+					bind:color="status.value.color"
+					>{status.value.text}</UIBadge
+				>
+			</div>
+		</header>
+
+		<div
+			if="unavailable.value"
+			class="panel__notice"
+		>
+			<UIEmpty
+				bind:title="unavailable.value.title"
+				bind:description="unavailable.value.description"
+			/>
+		</div>
+		<!-- Hidden and not removed: a reload of the page keeps the filters and the text of the editor. -->
+		<div
+			class="panel__main"
+			bind:hidden="unavailable.value !== null"
+		>
+			<UIResizable
+				orientation="vertical"
+				class="panel__areas"
+				bind:panels="areas"
+			>
+				<snippet name="panel-instances">
+					<UIResizable
+						class="panel__areas"
+						bind:orientation="orientation.value"
+						bind:panels="panes"
+					>
+						<snippet name="panel-list">
+							<InstanceList
+								bind:snapshot="app.snapshot.value"
+								on:select="app.select"
+							/>
+						</snippet>
+						<snippet name="panel-detail">
+							<InstanceDetail
+								if="app.selected.value"
+								bind:instance="app.selected.value"
+								bind:app="app"
+							/>
+							<div
+								else-if="app.snapshot.value"
+								class="panel__notice"
+							>
+								<UIEmpty
+									title="Selecciona una instancia"
+									description="Examina sus propiedades, sus señales y su relación con otros componentes."
+								/>
+							</div>
+						</snippet>
+					</UIResizable>
+				</snippet>
+				<snippet name="panel-events">
+					<EventLog
+						bind:snapshot="app.snapshot.value"
+						on:select="app.select"
+					/>
+				</snippet>
+			</UIResizable>
+		</div>
+	</UIPage>
+</template>
+
+<style scoped>
+	:global(.panel) {
+		display: grid;
+		grid-template-rows: auto minmax(0, 1fr);
+		height: 100dvh;
+	}
+
+	.panel__bar {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--ui-space-2);
+		border-bottom: 1px solid var(--ui-border);
+		padding: var(--ui-space-1-5) var(--ui-space-3);
+	}
+
+	h1 {
+		margin: 0;
+		font-weight: var(--ui-font-weight-semibold);
+		font-size: var(--ui-font-size-md);
+	}
+
+	.panel__main {
+		min-height: 0;
+	}
+
+	:global(.panel__areas) {
+		height: 100%;
+	}
+
+	.panel__notice {
+		padding: var(--ui-space-3);
+	}
+</style>

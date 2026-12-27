@@ -6,7 +6,7 @@ Los secretos se guardan en **Settings → Secrets and variables → Actions → 
 
 ## Chrome Web Store
 
-`publish-devtools.yml` comprueba que `devtools-v<versión>` coincide con `manifest.json`. Ejecuta `bun run check`, `bun run lint` y la prueba de la extensión instalada en Chrome for Testing. Después empaqueta un ZIP con `manifest.json` en la raíz, como exige la tienda (`bun run package:zip --root-layout`), lo sube y lo envía a revisión mediante la [API v2 de Chrome Web Store](https://developer.chrome.com/docs/webstore/using-api). La versión 1.1 de la API está obsoleta; la v2 identifica cada elemento por publisher, por lo que hace falta `CHROME_PUBLISHER_ID`. La publicación sólo ocurre si existen los cinco secretos; con una configuración incompleta el job avisa qué nombres faltan y no publica.
+`publish-devtools.yml` comprueba que `devtools-v<versión>` coincide con `public/manifest.json`. Ejecuta `bun run check`, `bun run lint` y la prueba de la extensión instalada en Chrome for Testing. Después empaqueta la extensión que pasó las pruebas en un ZIP con `manifest.json` en la raíz, como exige la tienda. Otro job, el único con acceso a los secretos, lo sube y lo envía a revisión mediante la [API v2 de Chrome Web Store](https://developer.chrome.com/docs/webstore/using-api). La versión 1.1 de la API está obsoleta; la v2 identifica cada elemento por publisher, por lo que hace falta `CHROME_PUBLISHER_ID`. La publicación sólo ocurre si existen los cinco secretos; con una configuración incompleta el job avisa qué nombres faltan y no publica.
 
 | Secreto                | Uso                                                                                                    |
 | ---------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -30,6 +30,6 @@ La tienda revisa cada envío; el workflow termina cuando la subida se acepta y e
 
 ## Publicar una versión
 
-1. Sube la versión en `manifest.json` y `package.json`, y anótala en `CHANGELOG.md`.
+1. Sube la versión en `public/manifest.json` y `package.json`, y anótala en `CHANGELOG.md`.
 2. Tras comprobar que CI pasó en `main`, crea la etiqueta `devtools-v<versión>` sobre ese commit y súbela.
 3. Revisa la ejecución: si faltan secretos, el job avisa de cuáles y no publica. La tienda revisa cada envío antes de hacerlo público.
