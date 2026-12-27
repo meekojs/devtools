@@ -10,13 +10,16 @@
 	"license": "MIT",
 	"type": "module",
 	"scripts": {
-		"check": "node --test tests/*.test.js && tsc -p tsconfig.json --noEmit",
+		"check": "bun test --parallel --timeout 240000 && bun check --no-script -p tsconfig.json",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
 		"lint": "eslint .",
 		"package:zip": "node package-zip.mjs",
 		"store:assets": "node scripts/store-assets.mjs",
 		"test:installed": "node --test tests/installed.e2e.js"
+	},
+	"overrides": {
+		"@typescript-eslint/typescript-estree>minimatch": "^11.0.10"
 	},
 	"devDependencies": {
 		"@meekojs/eslint-plugin": "^1.18.0",
@@ -33,7 +36,7 @@
 		"typescript": "^7.0.2",
 		"vite": "^8.3.8"
 	},
-	"packageManager": "pnpm@12.14.0",
+	"packageManager": "bun@1.5.0",
 	"engines": {
 		"node": ">=24"
 	}

@@ -11,12 +11,12 @@ Meeko DevTools: extensión de Chrome (Manifest V3) con un panel de DevTools para
 
 ## Comandos
 
-Requiere Node.js 24+ y pnpm 12.14.0.
+Requiere Bun 1.5.0 y Node.js 24+: Bun instala, construye, comprueba los tipos y ejecuta las pruebas unitarias; ESLint, Prettier y la prueba con Chrome usan Node.js.
 
-- `pnpm install`: instala dependencias.
-- `pnpm run check`: pruebas unitarias y `tsc` con `checkJs`. `pnpm run lint` y `pnpm run format:check`: ESLint y Prettier (plugins publicados de Meeko).
-- `pnpm run test:installed`: e2e con Chrome visible (necesita sesión gráfica, o `xvfb-run -a` en Linux; `pnpm exec playwright-core install chromium` o `MEEKO_CHROME_FOR_TESTING`). No va en `check`.
-- `pnpm run package:zip [-- --root-layout]`: ZIP en `artifacts/`. `pnpm run store:assets`: regenera gráficos de la ficha (`MEEKO_CHROME` indica Chrome).
+- `bun install`: instala dependencias.
+- `bun run check`: pruebas unitarias y `tsc` con `checkJs`. `bun run lint` y `bun run format:check`: ESLint y Prettier (plugins publicados de Meeko).
+- `bun run test:installed`: e2e con Chrome visible (necesita sesión gráfica, o `xvfb-run -a` en Linux; `bunx playwright-core install chromium` o `MEEKO_CHROME_FOR_TESTING`). No va en `check`.
+- `bun run package:zip [--root-layout]`: ZIP en `artifacts/`. `bun run store:assets`: regenera gráficos de la ficha (`MEEKO_CHROME` indica Chrome).
 
 ## Cargar la extensión sin empaquetar
 

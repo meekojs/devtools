@@ -1,6 +1,6 @@
 # Meeko DevTools para Chrome
 
-Panel local de Chrome DevTools para inspeccionar y editar componentes `.meeko` hidratados en desarrollo. Versión `1.0.0`, que implementa el protocolo DevTools 1. La extensión en sí no requiere compilación; las dependencias (`pnpm install`) sólo sirven para las pruebas, el lint y los tipos.
+Panel local de Chrome DevTools para inspeccionar y editar componentes `.meeko` hidratados en desarrollo. Versión `1.0.0`, que implementa el protocolo DevTools 1. La extensión en sí no requiere compilación; las dependencias (`bun install`) sólo sirven para las pruebas, el lint y los tipos.
 
 ## Cargar la extensión
 
@@ -13,10 +13,10 @@ La carpeta es el paquete instalable para desarrollo. Si se distribuye como ZIP, 
 Para crear un ZIP con sólo los archivos necesarios de la extensión:
 
 ```sh
-pnpm run package:zip
+bun run package:zip
 ```
 
-El resultado aparece en `artifacts/meeko-devtools-1.0.0.zip`, contiene la carpeta `meeko-devtools/` y muestra su SHA-256. Para escribirlo fuera del repositorio, pasa `--output <ruta>.zip` (`pnpm run package:zip -- --output <ruta>.zip`). El empaquetador rechaza un nombre de archivo ya existente para evitar reemplazos accidentales. Con `--root-layout` los archivos quedan en la raíz del ZIP, sin la carpeta `meeko-devtools/` ni este README, como exige Chrome Web Store; la publicación en la tienda sólo ocurre al subir una etiqueta `devtools-v<versión>` (ver [Publicación](#publicación-en-la-chrome-web-store-pendiente)). El ZIP no incluye pruebas, scripts, `tsconfig.json` ni las declaraciones de tipos. La versión de esta extensión es independiente de la versión del paquete npm.
+El resultado aparece en `artifacts/meeko-devtools-1.0.0.zip`, contiene la carpeta `meeko-devtools/` y muestra su SHA-256. Para escribirlo fuera del repositorio, pasa `--output <ruta>.zip` (`bun run package:zip --output <ruta>.zip`). El empaquetador rechaza un nombre de archivo ya existente para evitar reemplazos accidentales. Con `--root-layout` los archivos quedan en la raíz del ZIP, sin la carpeta `meeko-devtools/` ni este README, como exige Chrome Web Store; la publicación en la tienda sólo ocurre al subir una etiqueta `devtools-v<versión>` (ver [Publicación](#publicación-en-la-chrome-web-store-pendiente)). El ZIP no incluye pruebas, scripts, `tsconfig.json` ni las declaraciones de tipos. La versión de esta extensión es independiente de la versión del paquete npm.
 
 ## Funciones
 
@@ -44,10 +44,10 @@ Una lectura sólo se ubica como `computed` cuando se llama al identificador `com
 ## Verificación local
 
 ```sh
-pnpm install
-pnpm run check
-pnpm run lint
-pnpm run test:installed
+bun install
+bun run check
+bun run lint
+bun run test:installed
 ```
 
 `check` ejecuta `protocol.test.js`, `package.test.js`, `layout.test.js` y `color.test.js` (la lógica pura de contraste, el recolector de la página con un DOM simulado y, si hay Chrome y `playwright-core`, el panel lateral contra una página real con `$0`, el cambio de selección y la ausencia de sondeo), y después `tsc` con `checkJs` sobre la extensión.
@@ -56,7 +56,7 @@ Los tipos del protocolo no se escriben a mano en la extensión: `protocol.js` y 
 
 La prueba de layout abre Chrome en modo sin interfaz a 360, 400, 420 y 800 píxeles. Comprueba el contenido, el teclado, el editor (JSON no válido con su mensaje visible, y edición correcta), la sección de formularios (valores con marcas, mensajes por ruta, **Validar** y **Restablecer**), las escrituras y lecturas de la línea de tiempo, el aviso de protocolo no compatible y la ausencia de desplazamiento horizontal. Usa `playwright-core` del entorno de desarrollo y Chrome instalado; se omite cuando alguno no está disponible. Para otra ruta de Chrome, configura `MEEKO_CHROME` antes de ejecutarla.
 
-La prueba `installed.e2e.js` inicia la aplicación Meeko mínima de `tests/fixture/` con Vite y un perfil temporal aislado de **Chrome for Testing**. Carga la extensión real, comprueba que el panel se registre y usa `chrome.devtools.inspectedWindow.eval` para probar la versión del protocolo, instancias, selección, resaltado, breakpoint, eventos de señales con lectura `computed` y escritura `count.value++`, y `setSignal` reflejado en el DOM. Chrome for Testing se descarga con `pnpm exec playwright-core install chromium`; si está en otra ruta, usa `MEEKO_CHROME_FOR_TESTING`. Esta prueba se ejecuta aparte de `pnpm run check` porque necesita una sesión gráfica. La apertura visual de la pestaña Meeko desde el menú de Chrome DevTools queda como comprobación manual.
+La prueba `installed.e2e.js` inicia la aplicación Meeko mínima de `tests/fixture/` con Vite y un perfil temporal aislado de **Chrome for Testing**. Carga la extensión real, comprueba que el panel se registre y usa `chrome.devtools.inspectedWindow.eval` para probar la versión del protocolo, instancias, selección, resaltado, breakpoint, eventos de señales con lectura `computed` y escritura `count.value++`, y `setSignal` reflejado en el DOM. Chrome for Testing se descarga con `bunx playwright-core install chromium`; si está en otra ruta, usa `MEEKO_CHROME_FOR_TESTING`. Esta prueba se ejecuta aparte de `bun run check` porque necesita una sesión gráfica. La apertura visual de la pestaña Meeko desde el menú de Chrome DevTools queda como comprobación manual.
 
 Después de modificar un archivo de la extensión, usa **Recargar** en `chrome://extensions` y vuelve a abrir DevTools. El panel no necesita permisos de host ni scripts de contenido: usa la API oficial `chrome.devtools.inspectedWindow.eval` exclusivamente desde DevTools.
 
@@ -67,12 +67,12 @@ La extensión todavía no está publicada: se instala descomprimida desde esta c
 - **Iconos.** `icons/` contiene el logotipo a 16, 32, 48 y 128 px, declarados en `manifest.json`.
 - **Ficha.** [`store/CHROMEWEBSTORE.md`](store/CHROMEWEBSTORE.md) reúne los textos, el propósito único, las respuestas del formulario de privacidad y la lista de comprobación previa a cada envío. `store/` guarda tres capturas de 1280×800 y la imagen promocional de 440×280. Nada de `store/` entra en el ZIP.
 - **Política de privacidad.** Es la sección [Privacidad](https://meekojs.com/docs/devtools#privacidad) de la documentación, pública en `https://meekojs.com/docs/devtools#privacidad` cuando el sitio se despliega con ella.
-- **Regenerar los gráficos.** `pnpm run store:assets` vuelve a crear iconos, capturas e imagen promocional con Chrome (`MEEKO_CHROME` para indicar su ruta). Repítelo cuando cambie la interfaz del panel.
+- **Regenerar los gráficos.** `bun run store:assets` vuelve a crear iconos, capturas e imagen promocional con Chrome (`MEEKO_CHROME` para indicar su ruta). Repítelo cuando cambie la interfaz del panel.
 - **Comprobación.** `tests/package.test.js`, incluido en `check`, verifica los límites del manifiesto, que el ZIP es válido, que no declara permisos, el tamaño real de iconos y capturas, y que el ZIP contiene todo lo que la extensión carga y nada de desarrollo.
 
 Falta lo que depende del mantenedor:
 
 - **Cuenta de desarrollador** de la Chrome Web Store (pago único de registro), con el nombre del publicador y un correo de contacto atendido.
-- **Primer envío a mano** desde el panel con el ZIP de `pnpm run package:zip -- --root-layout`; la API sólo actualiza elementos que ya existen. Los secretos del workflow `publish-devtools.yml` son `CHROME_EXTENSION_ID`, `CHROME_PUBLISHER_ID`, `CHROME_CLIENT_ID`, `CHROME_CLIENT_SECRET` y `CHROME_REFRESH_TOKEN`; sin ellos el workflow prueba la extensión y no publica. Se publica subiendo la etiqueta `devtools-v<versión>`, que debe coincidir con `manifest.json`.
+- **Primer envío a mano** desde el panel con el ZIP de `bun run package:zip --root-layout`; la API sólo actualiza elementos que ya existen. Los secretos del workflow `publish-devtools.yml` son `CHROME_EXTENSION_ID`, `CHROME_PUBLISHER_ID`, `CHROME_CLIENT_ID`, `CHROME_CLIENT_SECRET` y `CHROME_REFRESH_TOKEN`; sin ellos el workflow prueba la extensión y no publica. Se publica subiendo la etiqueta `devtools-v<versión>`, que debe coincidir con `manifest.json`.
 - **Alta y secretos.** El procedimiento completo de la cuenta, el cliente OAuth y los secretos está en [RELEASING.md](RELEASING.md).
 - **Mantenimiento.** Una versión nueva del protocolo DevTools exige publicar la extensión a la vez (el núcleo vive en [meekojs/meeko](https://github.com/meekojs/meeko)).

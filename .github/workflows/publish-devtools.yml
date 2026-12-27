@@ -49,19 +49,20 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: bun install --frozen-lockfile
       # Protocolo, manifiesto y ZIP, layout del panel y `tsc` con checkJs.
-      - run: pnpm run check
-      - run: pnpm run lint
+      - run: bun run check
+      - run: bun run lint
       # La prueba instalada usa la app mínima de tests/fixture, con `@meekojs/meeko` desde npm.
-      - run: pnpm exec playwright-core install --with-deps chromium
+      - run: bunx playwright-core install --with-deps chromium
       - name: Extensión instalada en Chrome for Testing
-        run: xvfb-run -a pnpm run test:installed
+        run: xvfb-run -a bun run test:installed
 
   publish:
     name: Chrome Web Store

@@ -61,7 +61,7 @@ Añade a Chrome DevTools un panel que inspecciona y edita los componentes y las 
 
 ## Gráficos
 
-Todos se regeneran con `pnpm run store:assets`. Las capturas salen del panel real con datos de ejemplo; hay que repetirlas cuando cambie la interfaz.
+Todos se regeneran con `bun run store:assets`. Las capturas salen del panel real con datos de ejemplo; hay que repetirlas cuando cambie la interfaz.
 
 | Recurso                    | Medidas  | Archivo                               |
 | -------------------------- | -------- | ------------------------------------- |
@@ -115,11 +115,11 @@ Los completa quien registre la cuenta; no se guardan en el repositorio.
 ## Antes de cada envío
 
 1. Sube `version` en `manifest.json`: la tienda rechaza una versión igual o inferior a la publicada.
-2. `pnpm run check` y `pnpm run test:installed`.
-3. Si cambió la interfaz, `pnpm run store:assets` y sube las capturas nuevas.
+2. `bun run check` y `bun run test:installed`.
+3. Si cambió la interfaz, `bun run store:assets` y sube las capturas nuevas.
 4. Si el manifiesto pasa a declarar algún permiso o el código empieza a guardar o enviar datos, actualiza esta ficha, la sección «Privacidad» de la documentación y el formulario de la tienda antes de enviar.
 5. Añade la versión al historial de abajo.
-6. Primera versión: sube a mano el ZIP de `pnpm run package:zip -- --root-layout`. Las siguientes: etiqueta `devtools-v<versión>`.
+6. Primera versión: sube a mano el ZIP de `bun run package:zip --root-layout`. Las siguientes: etiqueta `devtools-v<versión>`.
 
 ## Historial de versiones
 

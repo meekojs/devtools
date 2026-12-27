@@ -6,7 +6,7 @@ Los secretos se guardan en **Settings → Secrets and variables → Actions → 
 
 ## Chrome Web Store
 
-`publish-devtools.yml` comprueba que `devtools-v<versión>` coincide con `manifest.json`. Ejecuta `pnpm run check`, `pnpm run lint` y la prueba de la extensión instalada en Chrome for Testing. Después empaqueta un ZIP con `manifest.json` en la raíz, como exige la tienda (`pnpm run package:zip -- --root-layout`), lo sube y lo envía a revisión mediante la [API v2 de Chrome Web Store](https://developer.chrome.com/docs/webstore/using-api). La versión 1.1 de la API está obsoleta; la v2 identifica cada elemento por publisher, por lo que hace falta `CHROME_PUBLISHER_ID`. La publicación sólo ocurre si existen los cinco secretos; con una configuración incompleta el job avisa qué nombres faltan y no publica.
+`publish-devtools.yml` comprueba que `devtools-v<versión>` coincide con `manifest.json`. Ejecuta `bun run check`, `bun run lint` y la prueba de la extensión instalada en Chrome for Testing. Después empaqueta un ZIP con `manifest.json` en la raíz, como exige la tienda (`bun run package:zip --root-layout`), lo sube y lo envía a revisión mediante la [API v2 de Chrome Web Store](https://developer.chrome.com/docs/webstore/using-api). La versión 1.1 de la API está obsoleta; la v2 identifica cada elemento por publisher, por lo que hace falta `CHROME_PUBLISHER_ID`. La publicación sólo ocurre si existen los cinco secretos; con una configuración incompleta el job avisa qué nombres faltan y no publica.
 
 | Secreto                | Uso                                                                                                    |
 | ---------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -19,7 +19,7 @@ Los secretos se guardan en **Settings → Secrets and variables → Actions → 
 Alta:
 
 1. Registra la cuenta de desarrollador en el [panel de Chrome Web Store](https://chrome.google.com/webstore/devconsole) y paga la cuota única de registro.
-2. La API sólo actualiza elementos existentes: la primera versión se sube a mano desde el panel con el ZIP de `pnpm run package:zip -- --root-layout`, completando la ficha con los textos, capturas y respuestas de [`store/CHROMEWEBSTORE.md`](store/CHROMEWEBSTORE.md) y la política de privacidad de la [documentación](https://meekojs.com/docs/devtools#privacidad). El ID que asigna la tienda es `CHROME_EXTENSION_ID`.
+2. La API sólo actualiza elementos existentes: la primera versión se sube a mano desde el panel con el ZIP de `bun run package:zip --root-layout`, completando la ficha con los textos, capturas y respuestas de [`store/CHROMEWEBSTORE.md`](store/CHROMEWEBSTORE.md) y la política de privacidad de la [documentación](https://meekojs.com/docs/devtools#privacidad). El ID que asigna la tienda es `CHROME_EXTENSION_ID`.
 3. En [Google Cloud Console](https://console.cloud.google.com/), crea un proyecto y habilita **Chrome Web Store API**.
 4. Configura la pantalla de consentimiento OAuth como **External** y publícala en producción. Si queda en modo de prueba, Google caduca el refresh token a los siete días.
 5. En **Credentials → Create credentials → OAuth client ID**, crea un cliente **Web application** con `https://developers.google.com/oauthplayground` como URI de redirección autorizada. Obtendrás `CHROME_CLIENT_ID` y `CHROME_CLIENT_SECRET`.
