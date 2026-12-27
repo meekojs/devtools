@@ -32,9 +32,9 @@ jobs:
         id: version
         shell: pwsh
         run: |
-          $version = (Get-Content -LiteralPath manifest.json -Raw | ConvertFrom-Json).version
+          $version = (Get-Content -LiteralPath public/manifest.json -Raw | ConvertFrom-Json).version
           if ($env:GITHUB_REF_NAME -ne "devtools-v$version") {
-            throw "La etiqueta $env:GITHUB_REF_NAME no coincide con manifest.json ($version)."
+            throw "La etiqueta $env:GITHUB_REF_NAME no coincide con public/manifest.json ($version)."
           }
           # Chrome sólo admite de uno a cuatro enteros separados por puntos.
           if ($version -notmatch '^\d+(\.\d+){0,3}$') {
@@ -56,13 +56,20 @@ jobs:
         with:
           node-version: '24'
       - run: bun install --frozen-lockfile
-      # Protocolo, manifiesto y ZIP, layout del panel y `tsc` con checkJs.
+      # Las pruebas de los paneles y la extensión instalada usan Chrome for Testing.
+      - run: bunx playwright-core install --with-deps chromium
+      # Compila la extensión, comprueba los tipos y prueba el protocolo, el ZIP y los paneles.
       - run: bun run check
       - run: bun run lint
-      # La prueba instalada usa la app mínima de tests/fixture, con `@meekojs/meeko` desde npm.
-      - run: bunx playwright-core install --with-deps chromium
       - name: Extensión instalada en Chrome for Testing
         run: xvfb-run -a bun run test:installed
+      # La misma extensión que pasó las pruebas es la que se publica, sin compilarla otra vez junto a los secretos.
+      - run: bun scripts/package-zip.ts --root-layout --output store/meeko-devtools-store.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: store-zip
+          path: store/meeko-devtools-store.zip
+          if-no-files-found: error
 
   publish:
     name: Chrome Web Store
@@ -89,21 +96,18 @@ jobs:
           } elseif (!$ready) {
             Write-Output "::warning title=Chrome Web Store omitido::Configuración incompleta; faltan $($missing -join ', '). No se publica."
           }
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: steps.store.outputs.ready == 'true'
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: steps.store.outputs.ready == 'true'
         with:
-          node-version: '24'
-      - name: Empaquetar el ZIP para la tienda
+          name: store-zip
+          path: ${{ runner.temp }}
+      - name: Comprobar el ZIP para la tienda
         if: steps.store.outputs.ready == 'true'
         shell: pwsh
         env:
           DEVTOOLS_VERSION: ${{ needs.version.outputs.version }}
         run: |
-          $zip = Join-Path $env:RUNNER_TEMP "meeko-devtools-$env:DEVTOOLS_VERSION-store.zip"
-          node package-zip.mjs --root-layout --output $zip
-          if ($LASTEXITCODE -ne 0) { throw 'Falló el ZIP de Chrome DevTools.' }
+          $zip = Join-Path $env:RUNNER_TEMP 'meeko-devtools-store.zip'
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $archive = [System.IO.Compression.ZipFile]::OpenRead($zip)
           try {
@@ -126,7 +130,7 @@ jobs:
           CHROME_CLIENT_SECRET: ${{ secrets.CHROME_CLIENT_SECRET }}
           CHROME_REFRESH_TOKEN: ${{ secrets.CHROME_REFRESH_TOKEN }}
         run: |
-          $zip = Join-Path $env:RUNNER_TEMP "meeko-devtools-$env:DEVTOOLS_VERSION-store.zip"
+          $zip = Join-Path $env:RUNNER_TEMP 'meeko-devtools-store.zip'
           $token = (Invoke-RestMethod -Method Post -Uri 'https://oauth2.googleapis.com/token' -Body @{
             client_id     = $env:CHROME_CLIENT_ID
             client_secret = $env:CHROME_CLIENT_SECRET
