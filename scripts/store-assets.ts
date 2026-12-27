@@ -107,7 +107,7 @@ try {
 
 	// Capturas de 1280×800 del panel real, en tema claro y oscuro.
 	for (const shot of shots) {
-		const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+		const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
 		await page.addInitScript(bridgeScript({ instances, events, selectedId: shot.selectedId, themeName: shot.themeName }))
 		await page.goto(`${server.url}/panel/index.html`)
 		await page.getByRole('article').waitFor()
